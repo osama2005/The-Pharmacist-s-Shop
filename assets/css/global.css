@@ -1,4 +1,5 @@
 :root{
+  color-scheme:light;
   --primary:#087F68;
   --secondary:#16B8A5;
   --white:#FFFFFF;
@@ -16,6 +17,7 @@
   --shadow-lg:0 8px 28px rgba(100,88,70,.14);
 }
 html.dark{
+  color-scheme:dark;
   --bg:#0E1A1D;
   --card:#16252A;
   --dark:#E6F2EF;
@@ -122,10 +124,13 @@ img[data-src]{background:var(--bg)}
 /* Cross-page navigation (progressive enhancement; harmless if unsupported) */
 @view-transition{navigation:auto}
 
-/* Page-level fade + slide on load */
-@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-body{animation:pageIn .38s ease both}
-.admin-main{animation:pageIn .38s ease both}
+/* Page-level fade on load.
+   NOTE: intentionally NO transform on body — an animated/identity transform keeps
+   body as the containing block for position:fixed children, which pushed the
+   visitor settings panel and the admin sidebar off-screen while scrolled. */
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
+body{animation:pageIn .3s ease}
+.admin-main{animation:pageIn .3s ease}
 body.page-loaded{opacity:1}
 
 /* Scroll reveal */
@@ -142,3 +147,9 @@ a,button,.btn,.card,.theme-toggle,.settings-toggle,.cart-icon,.wish-icon,.nav-li
   body,.admin-main{animation:none!important}
   .reveal{opacity:1!important;transform:none!important}
 }
+/* Go-to-login button (visitor + admin) */
+.goto-login{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:11px;border:1px solid var(--primary);background:color-mix(in srgb, var(--primary) 10%, transparent);color:var(--primary);font-size:12px;font-weight:700;white-space:nowrap;transition:.2s}
+.goto-login:hover{background:var(--primary);color:#fff;transform:translateY(-1px)}
+.goto-login svg{flex-shrink:0}
+.admin-header .goto-login{margin-inline-start:10px}
+@media (max-width:700px){.goto-login-label{display:none}.goto-login{padding:8px}}

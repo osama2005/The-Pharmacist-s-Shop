@@ -104,20 +104,34 @@
 
   function applyTheme() {
     const t = localStorage.getItem('pharmacy_theme') || 'light';
-    document.documentElement.classList.toggle('dark', t === 'dark');
+    const dark = t === 'dark';
+    document.documentElement.classList.toggle('dark', dark);
+    try { document.documentElement.style.colorScheme = dark ? 'dark' : 'light'; } catch (e) {}
     updateThemeButtons();
   }
   function toggleTheme() {
     const cur = localStorage.getItem('pharmacy_theme') || 'light';
     const next = cur === 'dark' ? 'light' : 'dark';
-    localStorage.setItem('pharmacy_theme', next);
-    document.documentElement.classList.toggle('dark', next === 'dark');
+    try { localStorage.setItem('pharmacy_theme', next); } catch (e) {}
+    const dark = next === 'dark';
+    document.documentElement.classList.toggle('dark', dark);
+    try { document.documentElement.style.colorScheme = dark ? 'dark' : 'light'; } catch (e) {}
     updateThemeButtons();
   }
   function updateThemeButtons() {
     const dark = document.documentElement.classList.contains('dark');
-    document.querySelectorAll('.theme-toggle').forEach(b => { b.title = dark ? 'الوضع الفاتح' : 'الوضع الداكن'; });
+    document.querySelectorAll('.theme-toggle').forEach(b => {
+      b.title = dark ? 'الوضع الفاتح' : 'الوضع الداكن';
+      b.setAttribute('aria-label', dark ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن');
+      b.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    });
   }
+  // Keep light/dark in sync if another tab changes it.
+  try {
+    window.addEventListener('storage', e => {
+      if (e.key === 'pharmacy_theme') applyTheme();
+    });
+  } catch (e) {}
   // apply on load
   try { applyTheme(); } catch(e){}
 

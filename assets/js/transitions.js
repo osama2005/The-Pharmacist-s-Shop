@@ -4,7 +4,7 @@
    - respects prefers-reduced-motion (CSS handles)
    No framework. */
 (function (global) {
-  const REVEAL_SELECTORS = '.section, .card, .stat-card, .page-hero, .hero, .checkout-card, .contact-info-card, .contact-form-card, .order-success, .review-form-card, .vp-card, .ap-card';
+  const REVEAL_SELECTORS = '.section, .card, .stat-card, .page-hero, .hero, .checkout-card, .contact-info-card, .contact-form-card, .order-success, .review-form-card';
 
   let io = null;
   const reduced = () => {

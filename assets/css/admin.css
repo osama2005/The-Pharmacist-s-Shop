@@ -49,3 +49,10 @@
 .ap-swatch{width:18px;height:18px;border-radius:5px;border:1px solid var(--border);display:inline-block}
 .ap-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;padding-top:14px;border-top:1px solid var(--border)}
 @media (max-width:520px){.ap-palette-grid{grid-template-columns:repeat(2,1fr)}.ap-font-grid{grid-template-columns:1fr}}
+
+/* Dark-mode readability for accent text on the dark admin surfaces */
+html.dark .admin-header h1{color:color-mix(in srgb,var(--primary) 45%,#FFFFFF)}
+html.dark .sidebar nav a:hover,
+html.dark .sidebar nav a.active{color:color-mix(in srgb,var(--primary) 42%,#FFFFFF);background:color-mix(in srgb,var(--primary) 18%,transparent)}
+html.dark .product-card .price,
+html.dark .modal-header h3{color:color-mix(in srgb,var(--primary) 48%,#FFFFFF)}

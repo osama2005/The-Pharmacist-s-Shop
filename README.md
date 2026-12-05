@@ -57,11 +57,12 @@ python -m http.server 8000
 
 ## انتقالات بسيطة (الزائر + الصيدلي)
 - `assets/js/transitions.js` + أنماط في `global.css`, محمّل على كل الصفحات.
-- **دخول الصفحة**: fade + slide خفيف (`pageIn`, `.page-loaded`).
+- **دخول الصفحة**: fade خفيف (`pageIn`, `.page-loaded`) — بدون `transform` على `body` حتى لا تخرج النوافذ الثابتة (إعدادات الزائر/القائمة الجانبية) عن الشاشة أثناء التمرير.
 - **انتقال بين الصفحات**: `@view-transition{navigation:auto}` (تحسين تدريجي).
 - **ظهور عند التمرير**: `.reveal/.in` عبر `IntersectionObserver` + `MutationObserver` للمحتوى الديناميكي.
 - **تحويم/تركيز**: انتقالات خفيفة موحّدة.
 - **`prefers-reduced-motion: reduce`**: تعطيل الحركات/الانتقالات وإظهار المحتوى فوراً.
+- **الوضع الداكن/الفاتح**: `assets/js/theme-init.js` يُحمّل أولاً في `<head>` لمنع وميض الثيم عند التنقل، ويُزامن `color-scheme` و`aria-pressed`; الاختيار محفوظ في `pharmacy_theme`.
 - بدون مكتبات خارجية.
 
 ## الأيقونات (Lucide مناسبة)
