@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نسخ احتياطي - لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mark">ص</div><span id="sideName">صيدلية</span></div>
+    <nav>
+      <a href="index.html"><i data-lucide="layout-dashboard"></i> الرئيسية</a>
+      <a href="products.html"><i data-lucide="package"></i> المنتجات</a>
+      <a href="categories.html"><i data-lucide="folder-tree"></i> الأقسام</a>
+      <a href="advertisements.html"><i data-lucide="megaphone"></i> الإعلانات</a>
+      <a href="discounts.html"><i data-lucide="percent"></i> الخصومات</a>
+      <a href="coupons.html"><i data-lucide="ticket"></i> الكوبونات</a>
+      <a href="inventory.html"><i data-lucide="boxes"></i> المخزون</a>
+      <a href="orders.html"><i data-lucide="shopping-bag"></i> الطلبات</a>
+      <a href="backup.html" class="active"><i data-lucide="database-backup"></i> نسخ احتياطي</a>
+      <a href="settings.html"><i data-lucide="settings"></i> الإعدادات</a>
+      <a href="#" onclick="Common.logout();return false;"><i data-lucide="log-out"></i> تسجيل الخروج</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>النسخ الاحتياطي والاستيراد/التصدير</h1>
+      <button class="theme-toggle" onclick="Common.toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="btn btn-outline btn-sm menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    </div>
+
+    <div class="grid grid-2" style="margin-top:8px">
+      <div class="card">
+        <h3 style="margin-bottom:12px;color:var(--primary)"><i data-lucide="package"></i> المنتجات</h3>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px">تصدير قائمة المنتجات أو استيرادها. الاستيراد لا يمسّ الطلبات أو الإعدادات.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="exportProductsJson()"><i data-lucide="download"></i> تصدير منتجات JSON</button>
+          <button class="btn btn-outline btn-sm" onclick="exportProductsCsv()"><i data-lucide="download"></i> تصدير منتجات CSV</button>
+          <button class="btn btn-outline btn-sm" onclick="exportOrdersCsv()"><i data-lucide="download"></i> تصدير الطلبات CSV</button>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer"><i data-lucide="upload"></i> استيراد منتجات (JSON/CSV)
+            <input type="file" id="importProducts" accept=".json,.csv,application/json,text/csv" style="display:none" onchange="importProductsFile(this)">
+          </label>
+        </div>
+        <div id="prodMode" style="margin-top:10px;font-size:11px;color:var(--muted)">
+          <label><input type="radio" name="prodMode" value="merge" checked style="width:auto"> دمج مع الموجود</label>
+          <label style="margin-inline-start:10px"><input type="radio" name="prodMode" value="replace" style="width:auto"> استبدال كل المنتجات</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;color:var(--primary)"><i data-lucide="database-backup"></i> نسخ احتياطي كامل</h3>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px">نسخ كل بيانات المتجر المحلية (المنتجات، الطلبات، الأقسام، الإعدادات، الكوبونات، المخزون، المفضلة...) في ملف واحد، واستعادتها لاحقاً.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-primary btn-sm" onclick="exportBackup()"><i data-lucide="download"></i> تنزيل نسخة احتياطية كاملة</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer"><i data-lucide="upload"></i> استعادة نسخة احتياطية
+            <input type="file" id="restoreBackup" accept=".json,application/json" style="display:none" onchange="restoreBackupFile(this)">
+          </label>
+        </div>
+        <p style="font-size:10.5px;color:var(--muted);margin-top:10px;line-height:1.7">الاستعادة تحذف البيانات المحلية الحالية وتستبدلها بمحتوى الملف. ستظهر رسالة تأكيد. الجلسة والمظهر لا يُمسّان.</p>
+      </div>
+    </div>
+
+    <div id="result" style="margin-top:16px"></div>
+  </main>
+</div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/orders.js"></script>
+<script>
+(function(){
+  if (!Common.requireAuth()) return;
+  const settings = StorageService.getSettings();
+  if(settings.pharmacyName) document.getElementById('sideName').textContent = settings.pharmacyName;
+
+  const PRODUCT_FIELDS = ['id','name','description','image','price','discountPrice','categoryId','subcategoryId','manufacturer','quantity','available','featured','isNew','rating','reviews','views','discountStart','discountEnd','expiryDate','createdAt'];
+
+  function download(filename, text, mime){
+    const blob = new Blob([text], { type: (mime||'application/octet-stream') + ';charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1000);
+  }
+  function result(msg, ok){
+    document.getElementById('result').innerHTML = `<div class="card" style="border-inline-start:4px solid ${ok===false?'var(--danger)':'#1E8E5A'}">${msg}</div>`;
+  }
+
+  /* CSV helpers */
+  function csvEscape(v){
+    if(v===null||v===undefined) v='';
+    v = String(v);
+    if(/[",\n\r]/.test(v)) v = '"' + v.replace(/"/g,'""') + '"';
+    return v;
+  }
+  function productsToCsv(list){
+    const rows = [PRODUCT_FIELDS.join(',')];
+    list.forEach(p => rows.push(PRODUCT_FIELDS.map(f => csvEscape(p[f])).join(',')));
+    return '\ufeff' + rows.join('\n');
+  }
+  function parseCsv(text){
+    // returns array of arrays
+    const rows = []; let row = []; let field = ''; let inQ = false; let i = 0;
+    text = text.replace(/^\ufeff/, '');
+    while(i < text.length){
+      const ch = text[i];
+      if(inQ){
+        if(ch === '"'){ if(text[i+1] === '"'){ field += '"'; i++; } else inQ = false; }
+        else field += ch;
+      } else {
+        if(ch === '"') inQ = true;
+        else if(ch === ','){ row.push(field); field=''; }
+        else if(ch === '\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+        else if(ch === '\r'){ /* skip */ }
+        else field += ch;
+      }
+      i++;
+    }
+    if(field.length || row.length){ row.push(field); rows.push(row); }
+    return rows;
+  }
+  function csvToProducts(text){
+    const rows = parseCsv(text).filter(r => r.some(c => String(c).trim()!==''));
+    if(!rows.length) return [];
+    const header = rows[0].map(h => h.trim());
+    const hasHeader = header.includes('name');
+    const start = hasHeader ? 1 : 0;
+    const fields = hasHeader ? header : PRODUCT_FIELDS;
+    const out = [];
+    for(let r = start; r < rows.length; r++){
+      const obj = {};
+      fields.forEach((f, idx) => { obj[f] = rows[r][idx] !== undefined ? rows[r][idx] : ''; });
+      out.push(normalizeProduct(obj));
+    }
+    return out;
+  }
+  function toBool(v){ return v===true || v==='true' || v===1 || v==='1' || v==='yes' || v==='نعم'; }
+  function normalizeProduct(p){
+    return {
+      id: p.id || Common.uid(),
+      name: p.name || '',
+      description: p.description || '',
+      image: p.image || '',
+      price: Number(p.price)||0,
+      discountPrice: Number(p.discountPrice)||0,
+      categoryId: p.categoryId || '',
+      subcategoryId: p.subcategoryId || '',
+      manufacturer: p.manufacturer || '',
+      quantity: Number(p.quantity)||0,
+      available: p.available===undefined||p.available==='' ? true : toBool(p.available),
+      featured: toBool(p.featured),
+      isNew: toBool(p.isNew),
+      rating: Number(p.rating)||0,
+      reviews: Number(p.reviews)||0,
+      views: Number(p.views)||0,
+      discountStart: p.discountStart || null,
+      discountEnd: p.discountEnd || null,
+      expiryDate: p.expiryDate || null,
+      createdAt: Number(p.createdAt)||Date.now()
+    };
+  }
+
+  /* Exports */
+  window.exportProductsJson = function(){
+    download('products.json', JSON.stringify(StorageService.getProducts(), null, 2), 'application/json');
+    Common.toast('تم تصدير المنتجات JSON','success');
+  };
+  window.exportProductsCsv = function(){
+    download('products.csv', productsToCsv(StorageService.getProducts()), 'text/csv');
+    Common.toast('تم تصدير المنتجات CSV','success');
+  };
+  window.exportOrdersCsv = function(){
+    const orders = StorageService.getOrders();
+    if(window.Orders){ Orders.exportCSV(orders); return; }
+    download('orders.csv', '', 'text/csv');
+  };
+  window.exportBackup = function(){
+    const data = StorageService.exportAll();
+    data.__backup = { app:'pharmacy', version:1, createdAt:new Date().toISOString() };
+    download('pharmacy-backup.json', JSON.stringify(data, null, 2), 'application/json');
+    Common.toast('تم تنزيل النسخة الاحتياطية','success');
+  };
+
+  /* Imports */
+  function readFile(file, cb){
+    const r = new FileReader();
+    r.onload = () => cb(r.result);
+    r.onerror = () => { Common.toast('تعذّر قراءة الملف','error'); };
+    r.readAsText(file, 'utf-8');
+  }
+
+  window.importProductsFile = function(input){
+    const file = input.files && input.files[0]; if(!file) return;
+    const mode = document.querySelector('input[name="prodMode"]:checked')?.value || 'merge';
+    readFile(file, (text) => {
+      let list = [];
+      try {
+        if(/\.csv$/i.test(file.name) || !/^\s*[\[{]/.test(text)) list = csvToProducts(text);
+        else { const parsed = JSON.parse(text); list = (Array.isArray(parsed)?parsed:parsed.products||[]).map(normalizeProduct); }
+      } catch(e){ Common.toast('صيغة الملف غير صحيحة','error'); return; }
+      if(!list.length){ Common.toast('لا توجد منتجات في الملف','error'); return; }
+      let merged;
+      if(mode === 'replace') merged = list;
+      else {
+        const cur = StorageService.getProducts();
+        const byId = {};
+        cur.forEach(p => byId[p.id] = p);
+        list.forEach(p => byId[p.id] = { ...(byId[p.id]||{}), ...p });
+        merged = Object.keys(byId).map(k => byId[k]);
+      }
+      StorageService.setProducts(merged);
+      Common.toast(`تم استيراد ${list.length} منتج (الإجمالي ${merged.length})`,'success');
+      result(`تم استيراد <strong>${list.length}</strong> منتج. الإجمالي الآن <strong>${merged.length}</strong>.`, true);
+    });
+    input.value = '';
+  };
+
+  window.restoreBackupFile = function(input){
+    const file = input.files && input.files[0]; if(!file) return;
+    readFile(file, (text) => {
+      let data; try { data = JSON.parse(text); } catch(e){ Common.toast('ملف النسخة غير صالح','error'); return; }
+      Common.confirmDialog('سيتم حذف البيانات المحلية الحالية واستبدالها بمحتوى النسخة. متابعة؟').then(ok=>{
+        if(!ok) return;
+        const meta = data.__backup; if(meta) delete data.__backup;
+        StorageService.resetAll();
+        StorageService.importAll(data);
+        Common.toast('تمت الاستعادة','success');
+        result('تمت استعادة النسخة الاحتياطية. أعد تحميل الصفحة.', true);
+        setTimeout(()=>location.reload(), 800);
+      });
+    });
+    input.value = '';
+  };
+
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الأقسام - لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mark">ص</div><span id="sideName">صيدلية</span></div>
+    <nav>
+      <a href="index.html"><i data-lucide="layout-dashboard"></i> الرئيسية</a>
+      <a href="products.html"><i data-lucide="package"></i> المنتجات</a>
+      <a href="categories.html" class="active"><i data-lucide="folder-tree"></i> الأقسام</a>
+      <a href="advertisements.html"><i data-lucide="megaphone"></i> الإعلانات</a>
+      <a href="discounts.html"><i data-lucide="percent"></i> الخصومات</a>
+      <a href="coupons.html"><i data-lucide="ticket"></i> الكوبونات</a>
+      <a href="inventory.html"><i data-lucide="boxes"></i> المخزون</a>
+      <a href="orders.html"><i data-lucide="shopping-bag"></i> الطلبات</a>
+      <a href="backup.html"><i data-lucide="database-backup"></i> نسخ احتياطي</a>
+      <a href="settings.html"><i data-lucide="settings"></i> الإعدادات</a>
+      <a href="#" onclick="Common.logout();return false;"><i data-lucide="log-out"></i> تسجيل الخروج</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>إدارة الأقسام</h1>
+      <button class="theme-toggle" onclick="Common.toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="btn btn-outline btn-sm menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openForm()">إضافة قسم رئيسي</button>
+      <button class="btn btn-secondary" onclick="openForm(null,true)">إضافة قسم فرعي</button>
+    </div>
+    <div id="list"></div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/categories.js"></script>
+<script>
+(function(){
+  if (!Common.requireAuth()) return;
+  const settings = StorageService.getSettings();
+  if(settings.pharmacyName) document.getElementById('sideName').textContent = settings.pharmacyName;
+
+  function render(){
+    const cats = StorageService.getCategories();
+    const mains = Cats.getMainCategories(cats);
+    let html = '';
+    mains.forEach(m=>{
+      html += `<div class="card" style="margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>${m.image?`<img src="${Common.escapeHtml(m.image)}" style="width:32px;height:32px;border-radius:7px;object-fit:cover;vertical-align:middle;margin-inline-end:8px" alt="">`:''}${Common.escapeHtml(m.name)} ${m.visible===false?'(مخفي)':''}</strong>
+          <div>
+            <button class="btn btn-outline btn-sm" onclick="openForm('${m.id}')">تعديل</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleVis('${m.id}')">${m.visible===false?'إظهار':'إخفاء'}</button>
+            <button class="btn btn-danger btn-sm" onclick="delCat('${m.id}')">حذف</button>
+          </div>
+        </div>
+        <div style="margin-top:8px;padding-right:16px">
+          ${Cats.getSubCategories(cats,m.id).map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-top:1px solid var(--border)">
+            <span>• ${s.image?`<img src="${Common.escapeHtml(s.image)}" style="width:24px;height:24px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-inline-end:6px" alt="">`:''}${Common.escapeHtml(s.name)} ${s.visible===false?'(مخفي)':''}</span>
+            <div>
+              <button class="btn btn-outline btn-sm" onclick="openForm('${s.id}')">تعديل</button>
+              <button class="btn btn-outline btn-sm" onclick="toggleVis('${s.id}')">${s.visible===false?'إظهار':'إخفاء'}</button>
+              <button class="btn btn-danger btn-sm" onclick="delCat('${s.id}')">حذف</button>
+            </div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    });
+    document.getElementById('list').innerHTML = html || '<div class="empty-state">لا توجد أقسام</div>';
+    if(window.lucide) lucide.createIcons();
+  }
+
+  window.toggleVis = function(id){
+    const c = StorageService.getCategories().find(x=>x.id===id);
+    StorageService.saveCategory({...c, visible: c.visible===false? true : false});
+    render();
+  };
+  window.delCat = function(id){
+    Common.confirmDialog('حذف القسم وفروعه؟').then(ok=>{
+      if(!ok) return;
+      StorageService.deleteCategory(id);
+      Common.toast('تم الحذف','success');
+      render();
+    });
+  };
+
+  window.openForm = function(id, isSub){
+    const cats = StorageService.getCategories();
+    const c = id ? cats.find(x=>x.id===id) : null;
+    const mains = Cats.getMainCategories(cats);
+    const modalHtml = `
+      <div class="modal-header"><h3>${c?'تعديل قسم':'إضافة قسم'}</h3><button class="btn btn-ghost" onclick="Common.closeModal()">×</button></div>
+      <div class="modal-body">
+        <form id="cForm">
+          <div class="form-group"><label>اسم القسم</label><input type="text" id="c_name" value="${c?Common.escapeHtml(c.name):''}" required></div>
+          <div class="form-group"><label>القسم الرئيسي (اتركه فارغاً لقسم رئيسي)</label>
+            <select id="c_parent">
+              <option value="">(قسم رئيسي)</option>
+              ${mains.map(m=>`<option value="${m.id}" ${c&&c.parent===m.id?'selected':(isSub&&!c&&mains[0]&&m.id===mains[0].id?'':'')}>${Common.escapeHtml(m.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group"><label>الترتيب</label><input type="number" id="c_order" value="${c?c.order||0:0}"></div>
+          <div class="form-group"><label>صورة القسم (حتى 4 ميجابايت)</label>
+            <input type="file" id="c_imageFile" accept="image/*" onchange="readCategoryImage(this)">
+            <input type="hidden" id="c_image" value="${c?Common.escapeHtml(c.image||''):''}">
+            <p style="font-size:10.5px;color:var(--muted);margin-top:5px">PNG/JPG/WebP. الحد 4 ميجابايت. تُحفظ الصورة محلياً وتُضغط تلقائياً. اختياري؛ بدون صورة يُستخدم أيقونة.</p>
+            <div style="margin-top:8px;display:flex;align-items:center;gap:10px">
+              <img id="c_imagePreview" src="${c?Common.escapeHtml(c.image||''):''}" alt="معاينة" style="max-width:80px;max-height:80px;border-radius:8px;${c&&c.image?'':'display:none'}">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="clearCategoryImage()" id="c_imageClear" style="${c&&c.image?'':'display:none'}">إزالة الصورة</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="Common.closeModal()">إلغاء</button>
+        <button type="button" class="btn btn-outline" onclick="previewCategory('${id||''}')"><i data-lucide="eye"></i> معاينة قبل النشر</button>
+        <button class="btn btn-primary" onclick="saveCat('${id||''}')">حفظ</button>
+      </div>`;
+    Common.openModal(modalHtml);
+  };
+
+  /* Category image upload (local, <=4MB, compressed). */
+  const CAT_MAX_BYTES = 4 * 1024 * 1024;
+  window.readCategoryImage = function(input){
+    const file = input.files && input.files[0]; if(!file) return;
+    if(!/^image\//.test(file.type)){ Common.toast('الملف ليس صورة','error'); input.value=''; return; }
+    if(file.size > CAT_MAX_BYTES){ Common.toast('حجم الصورة يتجاوز 4 ميجابايت','error'); input.value=''; return; }
+    const reader = new FileReader();
+    reader.onload = function(e){
+      const raw = e.target.result; const img = new Image();
+      img.onload = function(){
+        try {
+          const max=800; let w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+          const scale=Math.min(1, max/Math.max(w,h||1)); w=Math.max(1,Math.round(w*scale)); h=Math.max(1,Math.round(h*scale));
+          const canvas=document.createElement('canvas'); canvas.width=w; canvas.height=h;
+          const ctx=canvas.getContext('2d'); ctx.drawImage(img,0,0,w,h);
+          let out; try{ out=canvas.toDataURL('image/jpeg',0.82); }catch(err){ out=canvas.toDataURL(); }
+          setCategoryImage(out);
+        } catch(err){ setCategoryImage(raw); }
+      };
+      img.onerror=function(){ setCategoryImage(raw); };
+      img.src=raw;
+    };
+    reader.onerror=function(){ Common.toast('تعذّر قراءة الصورة','error'); };
+    reader.readAsDataURL(file);
+  };
+  function setCategoryImage(dataUrl){
+    const hidden=document.getElementById('c_image'); if(hidden) hidden.value=dataUrl||'';
+    const prev=document.getElementById('c_imagePreview'); if(prev){ prev.src=dataUrl; prev.style.display=''; }
+    const clearBtn=document.getElementById('c_imageClear'); if(clearBtn) clearBtn.style.display='';
+    Common.toast('تم رفع الصورة','success');
+  }
+  window.clearCategoryImage = function(){
+    const hidden=document.getElementById('c_image'); if(hidden) hidden.value='';
+    const prev=document.getElementById('c_imagePreview'); if(prev){ prev.src=''; prev.style.display='none'; }
+    const clearBtn=document.getElementById('c_imageClear'); if(clearBtn) clearBtn.style.display='none';
+    const file=document.getElementById('c_imageFile'); if(file) file.value='';
+  };
+  /* Build an unpublished draft category and preview it on the visitor page. Nothing is saved. */
+  window.previewCategory = function(id){
+    const name = (document.getElementById('c_name').value||'').trim();
+    if(!name){ Common.toast('أدخل اسم القسم أولاً','error'); return; }
+    const cats = StorageService.getCategories();
+    const existing = id ? cats.find(x=>x.id===id) : null;
+    const draft = {
+      id: id || 'preview-cat',
+      name,
+      parent: document.getElementById('c_parent').value || null,
+      order: Number(document.getElementById('c_order').value)||0,
+      visible: existing ? existing.visible!==false : true,
+      createdAt: existing ? existing.createdAt : Date.now(),
+      image: (document.getElementById('c_image').value||'').trim() || null
+    };
+    try { localStorage.setItem('pharmacy_previewCategory', JSON.stringify(draft)); } catch(e){ Common.toast('تعذّر إنشاء المعاينة','error'); return; }
+    window.open('../pages/category.html?preview=1', '_blank');
+  };
+
+  window.saveCat = function(id){
+    const name = document.getElementById('c_name').value.trim();
+    if(!name){ Common.toast('أدخل الاسم','error'); return; }
+    const parent = document.getElementById('c_parent').value || null;
+    const order = Number(document.getElementById('c_order').value)||0;
+    const image = (document.getElementById('c_image').value||'').trim() || null;
+    const cats = StorageService.getCategories();
+    const existing = id ? cats.find(x=>x.id===id) : null;
+    const cat = { id: id||Common.uid(), name, parent, order, visible: existing? existing.visible!==false : true, createdAt: existing?existing.createdAt:Date.now(), image };
+    const saved = StorageService.saveCategory(cat);
+    if(saved === false){ Common.toast('تعذّر الحفظ: مساحة التخزين ممتلئة أو الصورة كبيرة','error'); return; }
+    Common.closeModal();
+    Common.toast('تم الحفظ','success');
+    render();
+  };
+
+  render();
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

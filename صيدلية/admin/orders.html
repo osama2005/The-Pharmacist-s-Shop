@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الطلبات - لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mark">ص</div><span id="sideName">صيدلية</span></div>
+    <nav>
+      <a href="index.html"><i data-lucide="layout-dashboard"></i> الرئيسية</a>
+      <a href="products.html"><i data-lucide="package"></i> المنتجات</a>
+      <a href="categories.html"><i data-lucide="folder-tree"></i> الأقسام</a>
+      <a href="advertisements.html"><i data-lucide="megaphone"></i> الإعلانات</a>
+      <a href="discounts.html"><i data-lucide="percent"></i> الخصومات</a>
+      <a href="coupons.html"><i data-lucide="ticket"></i> الكوبونات</a>
+      <a href="inventory.html"><i data-lucide="boxes"></i> المخزون</a>
+      <a href="orders.html" class="active"><i data-lucide="shopping-bag"></i> الطلبات</a>
+      <a href="backup.html"><i data-lucide="database-backup"></i> نسخ احتياطي</a>
+      <a href="settings.html"><i data-lucide="settings"></i> الإعدادات</a>
+      <a href="#" onclick="Common.logout();return false;"><i data-lucide="log-out"></i> تسجيل الخروج</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>إدارة الطلبات</h1>
+      <button class="theme-toggle" onclick="Common.toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="btn btn-outline btn-sm menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    </div>
+    <div class="toolbar">
+      <input type="text" class="search-input" id="search" placeholder="بحث برقم الطلب أو الاسم">
+      <select id="filterStatus" style="max-width:160px">
+        <option value="">جميع الحالات</option>
+        <option value="new">جديد</option>
+        <option value="processing">قيد التجهيز</option>
+        <option value="ready">جاهز</option>
+        <option value="delivered">تم التسليم</option>
+        <option value="cancelled">ملغي</option>
+      </select>
+      <button class="btn btn-outline" onclick="Orders.exportCSV(StorageService.getOrders())">تصدير CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>رقم الطلب</th><th>الاسم</th><th>الهاتف</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th><th>الإجراءات</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="empty"></div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/orders.js"></script>
+<script>
+(function(){
+  if (!Common.requireAuth()) return;
+  const settings = StorageService.getSettings();
+  if(settings.pharmacyName) document.getElementById('sideName').textContent = settings.pharmacyName;
+
+  function render(){
+    let orders = StorageService.getOrders();
+    const q = document.getElementById('search').value.trim().toLowerCase();
+    if(q) orders = orders.filter(o=> (o.orderNumber||'').toLowerCase().includes(q) || (o.customerName||'').toLowerCase().includes(q));
+    const st = document.getElementById('filterStatus').value;
+    if(st) orders = orders.filter(o=>o.status===st);
+    const tbody = document.getElementById('tbody');
+    if(!orders.length){ tbody.innerHTML=''; document.getElementById('empty').innerHTML='<div class="empty-state">لا توجد طلبات</div>'; return; }
+    document.getElementById('empty').innerHTML='';
+    tbody.innerHTML = orders.map(o=>`
+      <tr>
+        <td>${o.orderNumber}</td>
+        <td>${Common.escapeHtml(o.customerName)}</td>
+        <td>${Common.escapeHtml(o.phone)}</td>
+        <td>${Common.formatMoney(o.total)}</td>
+        <td><span class="badge ${Orders.statusClass(o.status)}">${Orders.statusLabel(o.status)}</span></td>
+        <td>${Common.shortDate(o.createdAt)}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="viewOrder('${o.id}')">تفاصيل</button>
+          <button class="btn btn-outline btn-sm" onclick="printInvoice('${o.id}')">طباعة</button>
+        </td>
+      </tr>`).join('');
+    if(window.lucide) lucide.createIcons();
+  }
+  document.getElementById('search').addEventListener('input', render);
+  document.getElementById('filterStatus').addEventListener('change', render);
+
+  window.viewOrder = function(id){
+    const o = StorageService.getOrders().find(x=>x.id===id);
+    if(!o){ Common.toast('الطلب غير موجود','error'); return; }
+    const items = (o.items||[]).map(i=>`<tr><td>${Common.escapeHtml(i.name)}</td><td>${i.qty}</td><td>${Common.formatMoney(i.price)}</td><td>${Common.formatMoney(i.price*i.qty)}</td></tr>`).join('');
+    const html = `
+      <div class="modal-header"><h3>تفاصيل الطلب ${o.orderNumber}</h3><button class="btn btn-ghost" onclick="Common.closeModal()">×</button></div>
+      <div class="modal-body">
+        <p><strong>الاسم:</strong> ${Common.escapeHtml(o.customerName)}</p>
+        <p><strong>الهاتف:</strong> ${Common.escapeHtml(o.phone)}</p>
+        <p><strong>العنوان:</strong> ${Common.escapeHtml(o.city)} - ${Common.escapeHtml(o.district)} - ${Common.escapeHtml(o.address)}</p>
+        <p><strong>طريقة الاستلام:</strong> ${Common.escapeHtml(o.deliveryMethod)}</p>
+        <p><strong>ملاحظات:</strong> ${Common.escapeHtml(o.notes||'-')}</p>
+        ${o.prescription ? `<div class="presc-admin">
+          <p><strong>وصفة طبية:</strong> ${Common.escapeHtml(o.prescription.name||'مرفق')} (${(o.prescription.size/1024).toFixed(0)} KB)</p>
+          ${/^image\//.test(o.prescription.type||'') ? `<img src="${o.prescription.dataUrl}" style="max-width:240px;border-radius:10px;margin-top:6px" alt="وصفة">` : `<a class="btn btn-outline btn-sm" href="${o.prescription.dataUrl}" download="${Common.escapeHtml(o.prescription.name||'prescription')}">تحميل الوصفة</a>`}
+          <p style="font-size:10.5px;color:var(--muted);margin-top:6px">راجع الوصفة؛ النظام لا يحلّلها آلياً.</p>
+        </div>` : ''}
+        <div class="table-wrap" style="margin-top:12px">
+          <table><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th><th>المجموع</th></tr></thead><tbody>${items}</tbody></table>
+        </div>
+        <p style="margin-top:8px"><strong>المجموع الفرعي:</strong> ${Common.formatMoney(o.subtotal !== undefined ? o.subtotal : o.total)}</p>
+        ${o.discount ? `<p><strong>الخصم${o.couponCode ? ' (' + Common.escapeHtml(o.couponCode) + ')' : ''}:</strong> -${Common.formatMoney(o.discount)}</p>` : ''}
+        <p><strong>رسوم التوصيل:</strong> ${o.deliveryFee ? Common.formatMoney(o.deliveryFee) : 'مجاني'}</p>
+        <p><strong>الإجمالي:</strong> ${Common.formatMoney(o.total)}</p>
+        <div class="form-group" style="margin-top:12px">
+          <label>تغيير الحالة</label>
+          <select id="statusSel">${Object.keys(Orders.STATUSES).map(k=>`<option value="${k}" ${o.status===k?'selected':''}>${Orders.statusLabel(k)}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" onclick="cancelOrder('${o.id}')">إلغاء الطلب</button>
+        <button class="btn btn-outline" onclick="Common.closeModal()">إغلاق</button>
+        <button class="btn btn-primary" onclick="updateStatus('${o.id}')">حفظ الحالة</button>
+      </div>`;
+    Common.openModal(html);
+  };
+  window.updateStatus = function(id){
+    const st = document.getElementById('statusSel').value;
+    Orders.updateStatus(id, st);
+    Common.closeModal();
+    Common.toast('تم التحديث','success');
+    render();
+  };
+  window.cancelOrder = function(id){
+    Common.confirmDialog('إلغاء الطلب وإرجاع الكميات إلى المخزون؟').then(ok=>{
+      if(!ok) return;
+      Orders.updateStatus(id, 'cancelled');
+      Common.closeModal();
+      Common.toast('تم الإلغاء','success');
+      render();
+    });
+  };
+  window.printInvoice = function(id){
+    const o = StorageService.getOrders().find(x=>x.id===id);
+    Orders.printInvoice(o);
+  };
+
+  render();
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

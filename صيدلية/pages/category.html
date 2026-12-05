@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الأقسام - صيدلية النور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/storefront.css">
+</head>
+<body>
+
+<div class="announce-bar">
+  <div class="announce-inner">
+    <span><i data-lucide="truck"></i> توصيل سريع خلال 24 ساعة</span>
+    <span class="announce-sep"></span>
+    <span><i data-lucide="shield-check"></i> منتجات أصلية مضمونة 100%</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner container">
+    <a href="../index.html" class="logo">
+      <div class="mark">ص</div>
+      <div class="logo-text">
+        <strong id="pharmacyName">صيدلية النور</strong>
+        <small>صحة تبدأ من العناية</small>
+      </div>
+    </a>
+    <form class="search-bar" id="searchForm">
+      <input type="text" id="searchInput" placeholder="ابحث عن منتج أو علامة تجارية...">
+      <button type="submit" aria-label="بحث"><i data-lucide="search"></i></button>
+    </form>
+    <nav class="nav-links">
+      <a href="../index.html">الرئيسية</a>
+      <a href="category.html" class="active">الأقسام</a>
+      <a href="contact.html">تواصل معنا</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" onclick="Common.toggleTheme()" aria-label="تبديل الوضع">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="cart.html" class="cart-icon" aria-label="سلة المشتريات">
+        <i data-lucide="shopping-bag"></i>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container page-main">
+  <div class="breadcrumb" id="breadcrumb"></div>
+
+  <div class="page-hero">
+    <div>
+      <span class="section-eyebrow">اكتشف منتجاتنا</span>
+      <h1 id="pageTitle">كل ما تحتاجه لصحتك وجمالك</h1>
+      <p id="pageSub">منتجات أصلية منتقاة بعناية من أفضل العلامات التجارية.</p>
+    </div>
+    <div class="page-hero-badge" id="resultsBadge">0 منتج</div>
+  </div>
+
+  <div class="filter-card">
+    <div class="filter-field" style="flex:1;min-width:220px">
+      <label for="filterSearch">البحث</label>
+      <input type="search" id="filterSearch" placeholder="ابحث بالاسم أو العلامة التجارية...">
+    </div>
+    <div class="filter-field">
+      <label for="catFilter">القسم</label>
+      <select id="catFilter">
+        <option value="">جميع الأقسام</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label for="sortSelect">الترتيب</label>
+      <select id="sortSelect">
+        <option value="">الترتيب الافتراضي</option>
+        <option value="price-asc">السعر: من الأقل</option>
+        <option value="price-desc">السعر: من الأعلى</option>
+        <option value="name">الاسم أبجدياً</option>
+        <option value="newest">الأحدث</option>
+      </select>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" id="clearFilters" style="height:40px">مسح الفلاتر</button>
+  </div>
+
+  <div class="subcat-chips" id="subcats"></div>
+
+  <div class="results-bar">
+    <span id="resultsText">عرض جميع المنتجات</span>
+    <span id="activeFilterText"></span>
+  </div>
+
+  <div class="products-grid" id="productsGrid"></div>
+  <div id="emptyState"></div>
+  <div class="pagination" id="pagination"></div>
+</main>
+
+<footer class="footer footer-mini">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© <span id="footerYear">2026</span> صيدلية النور. جميع الحقوق محفوظة.</span>
+      <a href="../index.html">العودة للرئيسية</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/visitor-prefs.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/categories.js"></script>
+<script src="../assets/js/products.js"></script>
+<script src="../assets/js/cart.js"></script>
+<script src="../assets/js/storefront.js"></script>
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  let currentCat = params.get('cat');
+  let currentSub = params.get('sub');
+  let searchTerm = params.get('q') || '';
+  let featured = params.get('featured');
+  let sortMode = params.get('sort') || '';
+  let page = 1;
+  const perPage = 12;
+
+  const settings = StorageService.getSettings();
+  if (settings.pharmacyName) document.getElementById('pharmacyName').textContent = settings.pharmacyName;
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+  const cats = StorageService.getCategories();
+  const mainCats = Cats.getMainCategories(cats).filter(c => c.visible !== false);
+
+  // Ensure URL category ids exist.
+  if (currentCat && !Cats.getCategoryById(cats, currentCat)) currentCat = null;
+  if (currentSub && !Cats.getCategoryById(cats, currentSub)) currentSub = null;
+
+  window.addCart = function(id){
+    const r = Cart.addToCart(id, 1);
+    if (r.ok) { Common.toast('تمت الإضافة إلى السلة', 'success'); Cart.updateCartBadge(); }
+    else Common.toast(r.msg, 'error');
+  };
+
+  // Populate category filter
+  const cf = document.getElementById('catFilter');
+  mainCats.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.id;
+    o.textContent = c.name;
+    cf.appendChild(o);
+  });
+  if (currentCat) cf.value = currentCat;
+  if (sortMode) document.getElementById('sortSelect').value = sortMode;
+  if (searchTerm) document.getElementById('filterSearch').value = searchTerm;
+  if (searchTerm) document.getElementById('searchInput').value = searchTerm;
+
+  function catName(id){
+    const c = Cats.getCategoryById(cats, id);
+    return c ? c.name : '';
+  }
+
+  function getFiltered(){
+    let list = StorageService.getProducts();
+
+    if (currentSub) {
+      list = list.filter(p => p.subcategoryId === currentSub);
+    } else if (currentCat) {
+      list = list.filter(p => p.categoryId === currentCat ||
+        (p.subcategoryId && Cats.getCategoryById(cats, p.subcategoryId)?.parent === currentCat));
+    }
+
+    if (featured) list = list.filter(p => p.featured);
+
+    const term = (document.getElementById('filterSearch').value || searchTerm || '').trim();
+    if (term) list = Prods.searchProducts(list, term);
+
+    if (sortMode) list = Prods.sortProducts(list, sortMode);
+    return list;
+  }
+
+  function renderHeader(){
+    const main = currentCat ? Cats.getCategoryById(cats, currentCat) : null;
+    const sub = currentSub ? Cats.getCategoryById(cats, currentSub) : null;
+    const titleEl = document.getElementById('pageTitle');
+    const subEl = document.getElementById('pageSub');
+
+    if (sub) {
+      titleEl.textContent = sub.name;
+      subEl.textContent = main ? `منتجات قسم ${main.name}` : 'منتجات القسم';
+    } else if (main) {
+      titleEl.textContent = main.name;
+      subEl.textContent = 'تصفح أفضل المنتجات المنتقاة في هذا القسم.';
+    } else if (searchTerm) {
+      titleEl.textContent = 'نتائج البحث';
+      subEl.textContent = `نتائج البحث عن "${searchTerm}"`;
+    } else if (featured) {
+      titleEl.textContent = 'المنتجات المميزة';
+      subEl.textContent = 'اختياراتنا الأكثر طلباً وثقة من عملائنا.';
+    } else {
+      titleEl.textContent = 'كل ما تحتاجه لصحتك وجمالك';
+      subEl.textContent = 'منتجات أصلية منتقاة بعناية من أفضل العلامات التجارية.';
+    }
+
+    // Breadcrumb
+    let crumbs = `<a href="../index.html">الرئيسية</a> <span>/</span> <a href="category.html">الأقسام</a>`;
+    if (main) crumbs += ` <span>/</span> <a href="category.html?cat=${encodeURIComponent(main.id)}">${Common.escapeHtml(main.name)}</a>`;
+    if (sub) crumbs += ` <span>/</span> <span class="current">${Common.escapeHtml(sub.name)}</span>`;
+    if (!main && !sub && searchTerm) crumbs += ` <span>/</span> <span class="current">بحث</span>`;
+    document.getElementById('breadcrumb').innerHTML = crumbs;
+  }
+
+  function renderSubcats(){
+    const sc = document.getElementById('subcats');
+    if (!currentCat) { sc.innerHTML = ''; return; }
+    const subs = Cats.getSubCategories(cats, currentCat);
+    if (!subs.length) { sc.innerHTML = ''; return; }
+    sc.innerHTML = `<button type="button" class="${!currentSub ? 'active' : ''}" onclick="setSub('')">الكل</button>` +
+      subs.map(s => `<button type="button" class="${s.id === currentSub ? 'active' : ''}" onclick="setSub('${s.id}')">${s.image ? `<img src="${Common.escapeHtml(s.image)}" class="sub-img" alt="">` : ''}${Common.escapeHtml(s.name)}</button>`).join('');
+  }
+
+  function renderPagination(pages){
+    const pag = document.getElementById('pagination');
+    pag.innerHTML = '';
+    if (pages <= 1) return;
+    const addBtn = (label, target, active, disabled) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      if (active) b.classList.add('active');
+      if (disabled) b.disabled = true;
+      b.onclick = () => { page = target; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      pag.appendChild(b);
+    };
+    addBtn('‹', page - 1, false, page === 1);
+    for (let i = 1; i <= pages; i++) addBtn(String(i), i, i === page, false);
+    addBtn('›', page + 1, false, page === pages);
+  }
+
+  function render(){
+    renderHeader();
+    renderSubcats();
+    const list = getFiltered();
+    const total = list.length;
+    const pages = Math.max(1, Math.ceil(total / perPage));
+    if (page > pages) page = pages;
+    const slice = list.slice((page - 1) * perPage, page * perPage);
+
+    document.getElementById('resultsBadge').textContent = `${total} منتج`;
+    document.getElementById('resultsText').innerHTML = total
+      ? `عرض <strong>${slice.length}</strong> من <strong>${total}</strong> منتج`
+      : 'لا توجد منتجات مطابقة';
+
+    const activeBits = [];
+    if (currentSub) activeBits.push('قسم فرعي: ' + catName(currentSub));
+    if (featured) activeBits.push('مميزة فقط');
+    if (sortMode) activeBits.push('مرتّبة');
+    document.getElementById('activeFilterText').textContent = activeBits.join(' • ');
+
+    const grid = document.getElementById('productsGrid');
+    grid.innerHTML = slice.map(p => Prods.cardHtml(p, { category: catName(p.categoryId) })).join('');
+
+    const noResultsAtAll = !document.getElementById('filterSearch').value.trim() &&
+      !currentCat && !currentSub && !featured && !sortMode && StorageService.getProducts().length === 0;
+    document.getElementById('emptyState').innerHTML = slice.length ? '' :
+      `<div class="empty-state">
+        <i data-lucide="${noResultsAtAll ? 'package-open' : 'search-x'}"></i>
+        <p>${noResultsAtAll
+          ? 'المتجر فارغ حالياً. ستظهر المنتجات هنا بمجرد إضافتها من لوحة التحكم.'
+          : 'لم نعثر على منتجات مطابقة. جرّب تعديل البحث أو الفلاتر.'}</p>
+        <button type="button" class="btn btn-outline btn-sm" onclick="clearAll()">مسح الفلاتر</button>
+      </div>`;
+
+    renderPagination(pages);
+    Common.setupLazyImages();
+    if (window.lucide) lucide.createIcons();
+  }
+
+  window.setSub = function(id){
+    currentSub = id || null;
+    page = 1;
+    render();
+  };
+
+  window.clearAll = function(){
+    currentCat = null;
+    currentSub = null;
+    searchTerm = '';
+    featured = null;
+    sortMode = '';
+    page = 1;
+    document.getElementById('filterSearch').value = '';
+    document.getElementById('searchInput').value = '';
+    cf.value = '';
+    document.getElementById('sortSelect').value = '';
+    if (history.replaceState) history.replaceState(null, '', location.pathname);
+    render();
+  };
+
+  cf.addEventListener('change', e => {
+    currentCat = e.target.value || null;
+    currentSub = null;
+    page = 1;
+    render();
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', e => {
+    sortMode = e.target.value;
+    page = 1;
+    render();
+  });
+
+  let searchTimer = null;
+  document.getElementById('filterSearch').addEventListener('input', e => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      searchTerm = e.target.value.trim();
+      page = 1;
+      render();
+    }, 250);
+  });
+
+  document.getElementById('clearFilters').addEventListener('click', window.clearAll);
+
+  document.getElementById('searchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = document.getElementById('searchInput').value.trim();
+    location.href = 'category.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+  });
+
+
+  /* ---- Category preview before publishing (?preview=1) ---- */
+  function renderCategoryPreview(){
+    let draft=null; try{ draft=JSON.parse(localStorage.getItem('pharmacy_previewCategory')||'null'); }catch(e){ draft=null; }
+    const cats=StorageService.getCategories();
+    const titleEl=document.getElementById('pageTitle'), subEl=document.getElementById('pageSub');
+    const badge=document.getElementById('resultsBadge'), resText=document.getElementById('resultsText');
+    const grid=document.getElementById('productsGrid'), empty=document.getElementById('emptyState'), subs=document.getElementById('subcats');
+    const cf=document.getElementById('catFilter'), ss=document.getElementById('sortSelect'), fs=document.getElementById('filterSearch');
+    if(cf) cf.value=''; if(ss) ss.value=''; if(fs) fs.value='';
+    if(subs) subs.innerHTML='';
+    if(!draft){
+      titleEl.textContent='معاينة غير متاحة';
+      grid.innerHTML=''; empty.innerHTML='<div class="empty-state"><i data-lucide="package-open"></i><p>افتح المعاينة من صفحة إضافة القسم.</p></div>';
+      if(window.lucide) lucide.createIcons(); return;
+    }
+    const isMain=!draft.parent;
+    const merged=cats.filter(x=>x.id!==draft.id).concat([draft]);
+    const main= draft.parent ? Cats.getCategoryById(merged, draft.parent) : draft;
+    titleEl.textContent=draft.name;
+    subEl.textContent= isMain ? 'هذا كيف سيظهر القسم الرئيسي للزائر قبل النشر.' : ('قسم فرعي' + (main?(' من ' + main.name):''));
+    // breadcrumb
+    let crumbs=`<a href="../index.html">الرئيسية</a> <span>/</span> <a href="category.html">الأقسام</a>`;
+    if(!isMain && main) crumbs+=` <span>/</span> <a href="category.html?cat=${encodeURIComponent(main.id)}">${Common.escapeHtml(main.name)}</a>`;
+    crumbs+=` <span>/</span> <span class="current">${Common.escapeHtml(draft.name)}</span>`;
+    document.getElementById('breadcrumb').innerHTML=crumbs;
+    if(badge) badge.textContent='0 منتج';
+    if(resText) resText.innerHTML='معاينة قبل النشر';
+    // preview card (home style) + subcats
+    const cardImg = draft.image ? `<img src="${Common.escapeHtml(draft.image)}" class="cat-img" alt="">` : `<i data-lucide="folder"></i>`;
+    let preview=`<div class="preview-banner"><i data-lucide="eye"></i><div><strong>معاينة قبل النشر</strong><span>هذا كيف سيظهر القسم للزائر. <em>غير منشور بعد</em>؛ لا تُحفظ، ولا تظهر منتجات لأن القسم غير منشور.</span></div></div>`;
+    preview+=`<div class="cat-grid" style="margin-bottom:18px"><a class="cat-card cat-preview"><span class="cat-icon">${cardImg}</span><span class="cat-info"><h4>${Common.escapeHtml(draft.name)}</h4><span>منتجات القسم</span></span><span class="cat-arrow"><i data-lucide="chevron-left"></i></span></a></div>`;
+    if(isMain){
+      const subList=Cats.getSubCategories(merged, draft.id);
+      if(subList.length){
+        subs.innerHTML=`<button type="button" class="active">الكل</button>` + subList.map(s=>`<button type="button" class="sub-preview">${s.image?`<img src="${Common.escapeHtml(s.image)}" class="sub-img" alt="">`:''}${Common.escapeHtml(s.name)}</button>`).join('');
+      }
+    } else if(subs){
+      subs.innerHTML=`<button type="button" class="active sub-preview">${draft.image?`<img src="${Common.escapeHtml(draft.image)}" class="sub-img" alt="">`:''}${Common.escapeHtml(draft.name)}</button>`;
+    }
+    grid.innerHTML=preview;
+    empty.innerHTML=`<div class="empty-state"><i data-lucide="package-open"></i><p>لا توجد منتجات منشورة بعد في هذا القسم.</p></div>`;
+    if(window.lucide) lucide.createIcons();
+  }
+  if(params.get("preview")==="1"){ renderCategoryPreview(); } else { render(); Cart.updateCartBadge(); }
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

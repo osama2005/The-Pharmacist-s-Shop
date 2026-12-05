@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الإعلانات - لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mark">ص</div><span id="sideName">صيدلية</span></div>
+    <nav>
+      <a href="index.html"><i data-lucide="layout-dashboard"></i> الرئيسية</a>
+      <a href="products.html"><i data-lucide="package"></i> المنتجات</a>
+      <a href="categories.html"><i data-lucide="folder-tree"></i> الأقسام</a>
+      <a href="advertisements.html" class="active"><i data-lucide="megaphone"></i> الإعلانات</a>
+      <a href="discounts.html"><i data-lucide="percent"></i> الخصومات</a>
+      <a href="coupons.html"><i data-lucide="ticket"></i> الكوبونات</a>
+      <a href="inventory.html"><i data-lucide="boxes"></i> المخزون</a>
+      <a href="orders.html"><i data-lucide="shopping-bag"></i> الطلبات</a>
+      <a href="backup.html"><i data-lucide="database-backup"></i> نسخ احتياطي</a>
+      <a href="settings.html"><i data-lucide="settings"></i> الإعدادات</a>
+      <a href="#" onclick="Common.logout();return false;"><i data-lucide="log-out"></i> تسجيل الخروج</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>إدارة الإعلانات</h1>
+      <button class="theme-toggle" onclick="Common.toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="btn btn-outline btn-sm menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openForm()"><i data-lucide="plus"></i> إضافة إعلان</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العنوان</th><th>الحالة</th><th>البداية</th><th>النهاية</th><th>المتبقي</th><th>الإجراءات</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="empty"></div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/categories.js"></script>
+<script src="../assets/js/products.js"></script>
+<script src="../assets/js/advertisements.js"></script>
+<script>
+(function(){
+  if (!Common.requireAuth()) return;
+  const settings = StorageService.getSettings();
+  if(settings.pharmacyName) document.getElementById('sideName').textContent = settings.pharmacyName;
+
+  function render(){
+    const ads = StorageService.getAdvertisements().sort((a,b)=>(a.order||0)-(b.order||0));
+    const tbody = document.getElementById('tbody');
+    if(!ads.length){ tbody.innerHTML=''; document.getElementById('empty').innerHTML='<div class="empty-state">لا توجد إعلانات</div>'; return; }
+    document.getElementById('empty').innerHTML='';
+    const statusLabels = { active: 'نشط', scheduled: 'مجدول', expired: 'منتهي', draft: 'مسودة', paused: 'متوقف' };
+    tbody.innerHTML = ads.map(a=>{
+      const st = Ads.adStatus(a);
+      const rem = Ads.remainingMs(a);
+      return `<tr>
+        <td>${Common.escapeHtml(a.title)}</td>
+        <td><span class="badge badge-${st==='active'?'ready':st==='expired'?'cancelled':st==='scheduled'?'new':'processing'}">${statusLabels[st] || st}</span></td>
+        <td>${a.startDate||''} ${a.startTime||''}</td>
+        <td>${a.endDate||''} ${a.endTime||''}</td>
+        <td>${rem!==null?Ads.formatRemaining(rem):'-'}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="previewAd('${a.id}')">معاينة</button>
+          <button class="btn btn-outline btn-sm" onclick="openForm('${a.id}')">تعديل</button>
+          ${a.status==='paused'?`<button class="btn btn-secondary btn-sm" onclick="setStatus('${a.id}','active')">تفعيل</button>`:`<button class="btn btn-outline btn-sm" onclick="setStatus('${a.id}','paused')">إيقاف</button>`}
+          <button class="btn btn-danger btn-sm" onclick="delAd('${a.id}')">حذف</button>
+        </td>
+      </tr>`;
+    }).join('');
+    if(window.lucide) lucide.createIcons();
+  }
+
+  window.setStatus = function(id,status){
+    StorageService.updateAdvertisement(id,{status});
+    Common.toast('تم التحديث','success');
+    render();
+  };
+  window.delAd = function(id){
+    Common.confirmDialog('حذف الإعلان؟').then(ok=>{
+      if(!ok) return;
+      StorageService.deleteAdvertisement(id);
+      Common.toast('تم الحذف','success');
+      render();
+    });
+  };
+  window.previewAd = function(id){
+    const a = StorageService.getAdvertisements().find(x=>x.id===id);
+    const html = `<div class="modal-header"><h3>معاينة إعلان</h3><button class="btn btn-ghost" onclick="Common.closeModal()">×</button></div>
+      <div class="modal-body">
+        <img src="${a.image}" style="width:100%;border-radius:8px;margin-bottom:12px" loading="lazy">
+        <h3 style="color:var(--primary)">${Common.escapeHtml(a.title)}</h3>
+        <p>${Common.escapeHtml(a.description||'')}</p>
+      </div>`;
+    Common.openModal(html);
+  };
+
+  window.openForm = function(id){
+    const a = id ? StorageService.getAdvertisements().find(x=>x.id===id) : null;
+    const products = StorageService.getProducts();
+    const modalHtml = `
+      <div class="modal-header"><h3>${a?'تعديل إعلان':'إضافة إعلان'}</h3><button class="btn btn-ghost" onclick="Common.closeModal()">×</button></div>
+      <div class="modal-body">
+        <form id="aForm">
+          <div class="form-group"><label>عنوان الإعلان</label><input type="text" id="f_title" value="${a?Common.escapeHtml(a.title):''}" required></div>
+          <div class="form-group"><label>الوصف</label><textarea id="f_desc" rows="2">${a?Common.escapeHtml(a.description||''):''}</textarea></div>
+          <div class="form-group"><label>رابط الصورة</label><input type="url" id="f_image" value="${a?a.image:''}" required></div>
+          <div class="form-group"><label>رابط الإعلان</label><input type="text" id="f_link" value="${a?a.link||'':''}"></div>
+          <div class="form-group"><label>المنتج المرتبط</label>
+            <select id="f_product"><option value="">- لا يوجد -</option>${products.map(p=>`<option value="${p.id}" ${a&&a.productId===p.id?'selected':''}>${Common.escapeHtml(p.name)}</option>`).join('')}</select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>تاريخ البداية</label><input type="date" id="f_sdate" value="${a&&a.startDate?a.startDate:''}"></div>
+            <div class="form-group"><label>وقت البداية</label><input type="time" id="f_stime" value="${a&&a.startTime?a.startTime:'00:00'}"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>تاريخ النهاية</label><input type="date" id="f_edate" value="${a&&a.endDate?a.endDate:''}"></div>
+            <div class="form-group"><label>وقت النهاية</label><input type="time" id="f_etime" value="${a&&a.endTime?a.endTime:'23:59'}"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>ترتيب العرض</label><input type="number" id="f_order" value="${a?a.order||0:0}"></div>
+            <div class="form-group"><label>الحالة</label>
+              <select id="f_status"><option value="draft" ${a&&a.status==='draft'?'selected':''}>مسودة</option><option value="scheduled" ${a&&a.status==='scheduled'?'selected':''}>مجدول</option><option value="active" ${a&&a.status==='active'?'selected':''}>نشط</option><option value="paused" ${a&&a.status==='paused'?'selected':''}>متوقف</option></select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="Common.closeModal()">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveAd('${id||''}')">حفظ</button>
+      </div>`;
+    Common.openModal(modalHtml);
+  };
+
+  window.saveAd = function(id){
+    const title = document.getElementById('f_title').value.trim();
+    const image = document.getElementById('f_image').value.trim();
+    if(!title||!image){ Common.toast('أدخل العنوان والصورة','error'); return; }
+    const ads = StorageService.getAdvertisements();
+    const existing = id ? ads.find(x=>x.id===id) : null;
+    const ad = {
+      id: id||Common.uid(),
+      title,
+      description: document.getElementById('f_desc').value.trim(),
+      image,
+      link: document.getElementById('f_link').value.trim(),
+      productId: document.getElementById('f_product').value || null,
+      startDate: document.getElementById('f_sdate').value,
+      startTime: document.getElementById('f_stime').value || '00:00',
+      endDate: document.getElementById('f_edate').value,
+      endTime: document.getElementById('f_etime').value || '23:59',
+      order: Number(document.getElementById('f_order').value)||0,
+      status: document.getElementById('f_status').value,
+      createdAt: existing?existing.createdAt:Date.now()
+    };
+    StorageService.saveAdvertisement(ad);
+    Common.closeModal();
+    Common.toast('تم الحفظ','success');
+    render();
+  };
+
+  render();
+  // refresh statuses every minute
+  setInterval(render, 60000);
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

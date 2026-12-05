@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الكوبونات - لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mark">ص</div><span id="sideName">صيدلية</span></div>
+    <nav>
+      <a href="index.html"><i data-lucide="layout-dashboard"></i> الرئيسية</a>
+      <a href="products.html"><i data-lucide="package"></i> المنتجات</a>
+      <a href="categories.html"><i data-lucide="folder-tree"></i> الأقسام</a>
+      <a href="advertisements.html"><i data-lucide="megaphone"></i> الإعلانات</a>
+      <a href="discounts.html"><i data-lucide="percent"></i> الخصومات</a>
+      <a href="coupons.html" class="active"><i data-lucide="ticket"></i> الكوبونات</a>
+      <a href="inventory.html"><i data-lucide="boxes"></i> المخزون</a>
+      <a href="orders.html"><i data-lucide="shopping-bag"></i> الطلبات</a>
+      <a href="backup.html"><i data-lucide="database-backup"></i> نسخ احتياطي</a>
+      <a href="settings.html"><i data-lucide="settings"></i> الإعدادات</a>
+      <a href="#" onclick="Common.logout();return false;"><i data-lucide="log-out"></i> تسجيل الخروج</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>إدارة الكوبونات</h1>
+      <button class="theme-toggle" onclick="Common.toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="btn btn-outline btn-sm menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openForm()"><i data-lucide="plus"></i> إضافة كوبون</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الكود</th><th>النوع</th><th>القيمة</th><th>الحد الأدنى</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="empty"></div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/init.js"></script>
+<script>
+(function(){
+  if (!Common.requireAuth()) return;
+  const settings = StorageService.getSettings();
+  if(settings.pharmacyName) document.getElementById('sideName').textContent = settings.pharmacyName;
+
+  function render(){
+    const coupons = StorageService.getCoupons() || [];
+    const tbody = document.getElementById('tbody');
+    if(!coupons.length){ tbody.innerHTML=''; document.getElementById('empty').innerHTML='<div class="empty-state">لا توجد كوبونات</div>'; return; }
+    document.getElementById('empty').innerHTML='';
+    tbody.innerHTML = coupons.map(c=>{
+      const isPercent = !!c.percent;
+      const value = isPercent ? (c.percent + '%') : Common.formatMoney(c.amount || 0);
+      return `<tr>
+        <td><strong>${Common.escapeHtml(c.code)}</strong></td>
+        <td>${isPercent ? 'نسبة' : 'مبلغ ثابت'}</td>
+        <td>${value}</td>
+        <td>${c.min ? Common.formatMoney(c.min) : '-'}</td>
+        <td><span class="badge ${c.active!==false?'badge-ready':'badge-cancelled'}">${c.active!==false?'نشط':'معطّل'}</span></td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="toggleActive('${c.id}')">${c.active!==false?'تعطيل':'تفعيل'}</button>
+          <button class="btn btn-outline btn-sm" onclick="openForm('${c.id}')">تعديل</button>
+          <button class="btn btn-danger btn-sm" onclick="delCoupon('${c.id}')">حذف</button>
+        </td>
+      </tr>`;
+    }).join('');
+    if(window.lucide) lucide.createIcons();
+  }
+
+  window.toggleActive = function(id){
+    const c = StorageService.getCoupons().find(x=>x.id===id);
+    if(!c) return;
+    StorageService.saveCoupon({...c, active: c.active===false ? true : false});
+    render();
+  };
+  window.delCoupon = function(id){
+    Common.confirmDialog('حذف الكوبون؟').then(ok=>{
+      if(!ok) return;
+      StorageService.deleteCoupon(id);
+      Common.toast('تم الحذف','success');
+      render();
+    });
+  };
+
+  window.openForm = function(id){
+    const c = id ? StorageService.getCoupons().find(x=>x.id===id) : null;
+    const modalHtml = `
+      <div class="modal-header"><h3>${c?'تعديل كوبون':'إضافة كوبون'}</h3><button class="btn btn-ghost" onclick="Common.closeModal()">×</button></div>
+      <div class="modal-body">
+        <form id="cForm">
+          <div class="form-group"><label>الكود</label><input type="text" id="f_code" value="${c?Common.escapeHtml(c.code):''}" required placeholder="NOOR10" style="text-transform:uppercase"></div>
+          <div class="form-row">
+            <div class="form-group"><label>النوع</label>
+              <select id="f_type">
+                <option value="percent" ${c&&c.percent?'selected':''}>نسبة %</option>
+                <option value="amount" ${c&&c.amount?'selected':''}>مبلغ ثابت</option>
+              </select>
+            </div>
+            <div class="form-group"><label>القيمة</label><input type="number" id="f_value" value="${c?(c.percent||c.amount||0):10}" min="0"></div>
+          </div>
+          <div class="form-group"><label>الحد الأدنى للطلب (اختياري)</label><input type="number" id="f_min" value="${c&&c.min?c.min:0}" min="0"></div>
+          <div class="form-group"><label><input type="checkbox" id="f_active" style="width:auto" ${!c||c.active!==false?'checked':''}> مفعّل</label></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="Common.closeModal()">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveCoupon('${c?c.id:''}')">حفظ</button>
+      </div>`;
+    Common.openModal(modalHtml);
+  };
+
+  window.saveCoupon = function(id){
+    const code = (document.getElementById('f_code').value||'').trim().toUpperCase();
+    if(!code){ Common.toast('أدخل الكود','error'); return; }
+    const type = document.getElementById('f_type').value;
+    const value = Number(document.getElementById('f_value').value)||0;
+    const min = Number(document.getElementById('f_min').value)||0;
+    const active = document.getElementById('f_active').checked;
+    // duplicate check
+    const dup = (StorageService.getCoupons()||[]).find(x=>String(x.code).toUpperCase()===code && x.id!==id);
+    if(dup){ Common.toast('الكود موجود مسبقاً','error'); return; }
+    const coupon = { id: id || Common.uid(), code, active, min, percent: type==='percent'?value:0, amount: type==='amount'?value:0 };
+    StorageService.saveCoupon(coupon);
+    Common.closeModal();
+    Common.toast('تم الحفظ','success');
+    render();
+  };
+
+  render();
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

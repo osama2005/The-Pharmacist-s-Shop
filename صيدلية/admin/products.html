@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المنتجات - لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mark">ص</div><span id="sideName">صيدلية</span></div>
+    <nav>
+      <a href="index.html"><i data-lucide="layout-dashboard"></i> الرئيسية</a>
+      <a href="products.html" class="active"><i data-lucide="package"></i> المنتجات</a>
+      <a href="categories.html"><i data-lucide="folder-tree"></i> الأقسام</a>
+      <a href="advertisements.html"><i data-lucide="megaphone"></i> الإعلانات</a>
+      <a href="discounts.html"><i data-lucide="percent"></i> الخصومات</a>
+      <a href="coupons.html"><i data-lucide="ticket"></i> الكوبونات</a>
+      <a href="inventory.html"><i data-lucide="boxes"></i> المخزون</a>
+      <a href="orders.html"><i data-lucide="shopping-bag"></i> الطلبات</a>
+      <a href="backup.html"><i data-lucide="database-backup"></i> نسخ احتياطي</a>
+      <a href="settings.html"><i data-lucide="settings"></i> الإعدادات</a>
+      <a href="#" onclick="Common.logout();return false;"><i data-lucide="log-out"></i> تسجيل الخروج</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>إدارة المنتجات</h1>
+      <button class="theme-toggle" onclick="Common.toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="btn btn-outline btn-sm menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    </div>
+    <div class="toolbar">
+      <input type="text" class="search-input" id="search" placeholder="بحث...">
+      <select id="filterCat" style="max-width:180px"><option value="">جميع الأقسام</option></select>
+      <select id="sort" style="max-width:160px">
+        <option value="">الترتيب</option>
+        <option value="name">الاسم</option>
+        <option value="price-asc">السعر تصاعدي</option>
+        <option value="price-desc">السعر تنازلي</option>
+        <option value="newest">الأحدث</option>
+      </select>
+      <button class="btn btn-primary" onclick="openForm()"><i data-lucide="plus"></i> إضافة منتج</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الصورة</th><th>الاسم</th><th>القسم</th><th>السعر</th><th>الكمية</th><th>مميز</th><th>جديد</th><th>الإجراءات</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="empty"></div>
+  </main>
+</div>
+
+<!-- Modal form -->
+<div id="modalRoot"></div>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/categories.js"></script>
+<script src="../assets/js/products.js"></script>
+<script>
+(function(){
+  if (!Common.requireAuth()) return;
+  const settings = StorageService.getSettings();
+  if(settings.pharmacyName) document.getElementById('sideName').textContent = settings.pharmacyName;
+  const cats = StorageService.getCategories();
+  const filterCat = document.getElementById('filterCat');
+  Cats.getMainCategories(cats).forEach(c=>{ const o=document.createElement('option'); o.value=c.id; o.textContent=c.name; filterCat.appendChild(o); });
+
+  function render(){
+    let list = StorageService.getProducts();
+    const q = document.getElementById('search').value.trim();
+    if(q) list = Prods.searchProducts(list,q);
+    const fc = filterCat.value;
+    if(fc) list = list.filter(p=>p.categoryId===fc);
+    const sort = document.getElementById('sort').value;
+    if(sort) list = Prods.sortProducts(list,sort);
+    const tbody = document.getElementById('tbody');
+    if(!list.length){ tbody.innerHTML=''; document.getElementById('empty').innerHTML='<div class="empty-state">لا توجد منتجات</div>'; return; }
+    document.getElementById('empty').innerHTML='';
+    tbody.innerHTML = list.map(p=>{
+      const cat = Cats.getCategoryById(cats, p.subcategoryId||p.categoryId);
+      return `<tr>
+        <td><img src="${p.image}" style="width:48px;height:48px;object-fit:cover;border-radius:8px" loading="lazy"></td>
+        <td>${Common.escapeHtml(p.name)}</td>
+        <td>${Common.escapeHtml(cat?cat.name:'-')}</td>
+        <td>${Common.formatMoney(p.price)}${p.discountPrice? ' / '+Common.formatMoney(p.discountPrice):''}</td>
+        <td>${p.quantity}</td>
+        <td>${p.featured?'✓':''}</td>
+        <td>${p.isNew?'✓':''}</td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="openForm('${p.id}')">تعديل</button>
+          <button class="btn btn-danger btn-sm" onclick="delProduct('${p.id}')">حذف</button>
+        </td>
+      </tr>`;
+    }).join('');
+    if(window.lucide) lucide.createIcons();
+  }
+  document.getElementById('search').addEventListener('input', render);
+  filterCat.addEventListener('change', render);
+  document.getElementById('sort').addEventListener('change', render);
+
+  window.delProduct = function(id){
+    Common.confirmDialog('حذف المنتج؟').then(ok=>{
+      if(!ok) return;
+      StorageService.deleteProduct(id);
+      Common.toast('تم الحذف','success');
+      render();
+    });
+  };
+
+  /* ---- product image upload (local, <=4MB, compressed) ---- */
+  const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB
+  window.readProductImage = function(input){
+    const file = input.files && input.files[0];
+    if(!file) return;
+    if(!/^image\//.test(file.type)){ Common.toast('الملف ليس صورة','error'); input.value=''; return; }
+    if(file.size > MAX_IMAGE_BYTES){ Common.toast('حجم الصورة يتجاوز 4 ميجابايت','error'); input.value=''; return; }
+    compressImage(file, function(dataUrl){
+      const hidden = document.getElementById('f_image');
+      if(hidden) hidden.value = dataUrl;
+      const prev = document.getElementById('f_imagePreview');
+      if(prev){ prev.src = dataUrl; prev.style.display=''; }
+      const clearBtn = document.getElementById('f_imageClear');
+      if(clearBtn) clearBtn.style.display='';
+      Common.toast('تم رفع الصورة','success');
+    }, function(){
+      Common.toast('تعذّر قراءة الصورة','error');
+      input.value='';
+    });
+  };
+  window.clearProductImage = function(){
+    const hidden = document.getElementById('f_image'); if(hidden) hidden.value='';
+    const prev = document.getElementById('f_imagePreview'); if(prev){ prev.src=''; prev.style.display='none'; }
+    const clearBtn = document.getElementById('f_imageClear'); if(clearBtn) clearBtn.style.display='none';
+    const file = document.getElementById('f_imageFile'); if(file) file.value='';
+  };
+  function compressImage(file, cb, onErr){
+    const reader = new FileReader();
+    reader.onload = function(e){
+      const raw = e.target.result;
+      const img = new Image();
+      img.onload = function(){
+        try {
+          const max = 1200;
+          let width = img.naturalWidth || img.width, height = img.naturalHeight || img.height;
+          const scale = Math.min(1, max / Math.max(width, height || 1));
+          const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          let out;
+          try { out = canvas.toDataURL('image/jpeg', 0.82); } catch(err){ out = canvas.toDataURL(); }
+          cb(out);
+        } catch(err){ cb(raw); }
+      };
+      img.onerror = function(){ cb(raw); }; // fallback: raw dataURL
+      img.src = raw;
+    };
+    reader.onerror = function(){ onErr && onErr(); };
+    reader.readAsDataURL(file);
+  }
+
+  window.openForm = function(id){
+    const p = id ? StorageService.getProducts().find(x=>x.id===id) : null;
+    const allCats = StorageService.getCategories();
+    const mainCats = Cats.getMainCategories(allCats);
+    const subOptions = (parentId) => Cats.getSubCategories(allCats, parentId);
+    let selectedMain = p ? p.categoryId : (mainCats[0]?mainCats[0].id:'');
+    const modalHtml = `
+      <div class="modal-header"><h3>${p?'تعديل منتج':'إضافة منتج'}</h3><button class="btn btn-ghost" onclick="Common.closeModal()">×</button></div>
+      <div class="modal-body">
+        <form id="pForm">
+          <div class="form-group"><label>اسم المنتج</label><input type="text" id="f_name" value="${p?Common.escapeHtml(p.name):''}" required></div>
+          <div class="form-group"><label>الوصف</label><textarea id="f_desc" rows="2">${p?Common.escapeHtml(p.description||''):''}</textarea></div>
+          <div class="form-group"><label>صورة المنتج (حتى 4 ميجابايت)</label>
+            <input type="file" id="f_imageFile" accept="image/*" onchange="readProductImage(this)">
+            <input type="hidden" id="f_image" value="${p?Common.escapeHtml(p.image||''):''}">
+            <p id="f_imageHint" style="font-size:10.5px;color:var(--muted);margin-top:5px">PNG/JPG/WebP. الحجم الأقصى 4 ميجابايت. تُحفظ الصورة محلياً وتُضغط تلقائياً. لا حاجة لرابط.</p>
+            <div style="margin-top:8px">
+              <img id="f_imagePreview" src="${p?Common.escapeHtml(p.image||''):''}" alt="معاينة" style="max-width:120px;max-height:120px;border-radius:8px;${p&&p.image?'':'display:none'}">
+              <button type="button" class="btn btn-ghost btn-sm" id="f_imageClear" onclick="clearProductImage()" style="${p&&p.image?'':'display:none'}">إزالة الصورة</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>السعر</label><input type="number" id="f_price" value="${p?p.price:0}" required min="0"></div>
+            <div class="form-group"><label>سعر الخصم (0 = لا خصم)</label><input type="number" id="f_dprice" value="${p?p.discountPrice||0:0}" min="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>القسم الرئيسي</label>
+              <select id="f_mainCat">${mainCats.map(c=>`<option value="${c.id}" ${c.id===selectedMain?'selected':''}>${Common.escapeHtml(c.name)}</option>`).join('')}</select>
+            </div>
+            <div class="form-group"><label>القسم الفرعي</label>
+              <select id="f_subCat"></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>الشركة المصنعة</label><input type="text" id="f_mfg" value="${p?Common.escapeHtml(p.manufacturer||''):''}"></div>
+            <div class="form-group"><label>الكمية</label><input type="number" id="f_qty" value="${p?p.quantity:0}" min="0" required></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>حالة التوفر</label>
+              <select id="f_avail"><option value="true" ${p&&p.available!==false?'selected':''}>متوفر</option><option value="false" ${p&&p.available===false?'selected':''}>غير متوفر</option></select>
+            </div>
+            <div class="form-group"><label>خصم البداية/النهاية (اختياري)</label>
+              <input type="date" id="f_dstart" value="${p&&p.discountStart?p.discountStart.slice(0,10):''}">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>خصم النهاية</label><input type="date" id="f_dend" value="${p&&p.discountEnd?p.discountEnd.slice(0,10):''}"></div>
+            <div class="form-group"><label>تاريخ انتهاء الصلاحية (للدواء)</label><input type="date" id="f_expiry" value="${p&&p.expiryDate?String(p.expiryDate).slice(0,10):''}"></div>
+          </div>
+          <div class="form-group" style="display:flex;align-items:center;gap:8px;margin-top:12px">
+            <input type="checkbox" id="f_featured" ${p&&p.featured?'checked':''} style="width:auto"> <label for="f_featured" style="margin:0">مميز</label>
+            <input type="checkbox" id="f_new" ${p&&p.isNew?'checked':''} style="width:auto;margin-right:12px"> <label for="f_new" style="margin:0">جديد</label>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="Common.closeModal()">إلغاء</button>
+        <button type="button" class="btn btn-outline" onclick="previewProduct('${id||''}')"><i data-lucide="eye"></i> معاينة قبل النشر</button>
+        <button class="btn btn-primary" onclick="saveProduct('${id||''}')">حفظ</button>
+      </div>`;
+    Common.openModal(modalHtml, {size:''});
+    const mainSel = document.getElementById('f_mainCat');
+    const subSel = document.getElementById('f_subCat');
+    function refreshSubs(){
+      const subs = subOptions(mainSel.value);
+      subSel.innerHTML = subs.map(s=>`<option value="${s.id}" ${p&&p.subcategoryId===s.id?'selected':''}>${Common.escapeHtml(s.name)}</option>`).join('');
+      if(!subs.length) subSel.innerHTML='<option value="">-</option>';
+    }
+    mainSel.addEventListener('change', refreshSubs);
+    refreshSubs();
+    if(p && p.categoryId) { mainSel.value = p.categoryId; refreshSubs(); if(p.subcategoryId) subSel.value=p.subcategoryId; }
+  };
+
+  /* Build an unpublished draft from the form and preview it on the visitor page. Nothing is saved. */
+  window.previewProduct = function(id){
+    const name = (document.getElementById('f_name').value||'').trim();
+    if(!name){ Common.toast('اكتب اسم المنتج أولاً','error'); return; }
+    const allCats = StorageService.getCategories();
+    const existing = id ? StorageService.getProducts().find(x=>x.id===id) : null;
+    const mainCat = document.getElementById('f_mainCat').value;
+    const subCat = document.getElementById('f_subCat').value || null;
+    const qtyEl = document.getElementById('f_qty');
+    const prod = {
+      id: id || 'preview',
+      name,
+      description: (document.getElementById('f_desc').value||'').trim(),
+      image: document.getElementById('f_image').value.trim(),
+      price: Number(document.getElementById('f_price').value)||0,
+      discountPrice: Number(document.getElementById('f_dprice').value)||0,
+      categoryId: mainCat,
+      subcategoryId: subCat,
+      manufacturer: (document.getElementById('f_mfg').value||'').trim(),
+      quantity: Number(qtyEl && qtyEl.value)||0,
+      available: document.getElementById('f_avail').value === 'true',
+      featured: document.getElementById('f_featured').checked,
+      isNew: document.getElementById('f_new').checked,
+      discountStart: document.getElementById('f_dstart').value ? new Date(document.getElementById('f_dstart').value).toISOString() : null,
+      discountEnd: document.getElementById('f_dend').value ? new Date(document.getElementById('f_dend').value).toISOString() : null,
+      expiryDate: document.getElementById('f_expiry').value ? document.getElementById('f_expiry').value : null,
+      rating: existing ? (existing.rating||0) : 0,
+      reviews: existing ? (existing.reviews||0) : 0,
+      views: existing ? (existing.views||0) : 0,
+      createdAt: existing ? existing.createdAt : Date.now()
+    };
+    try { localStorage.setItem('pharmacy_previewProduct', JSON.stringify(prod)); } catch(e){ Common.toast('تعذّر إنشاء المعاينة','error'); return; }
+    // note: NOT saved to the products list. Visitor page reads pharmacy_previewProduct for ?preview=1.
+    window.open('../pages/product.html?preview=1', '_blank');
+  };
+  window.saveProduct = function(id){
+    const name = document.getElementById('f_name').value.trim();
+    const price = Number(document.getElementById('f_price').value);
+    const qty = Number(document.getElementById('f_qty').value);
+    const image = document.getElementById('f_image').value.trim();
+    if(!name||!image){ Common.toast('يرجى تعبئة الحقول المطلوبة ورفع صورة','error'); return; }
+    const all = StorageService.getProducts();
+    const existing = id ? all.find(x=>x.id===id) : null;
+    const prod = {
+      id: id || Common.uid(),
+      name,
+      description: document.getElementById('f_desc').value.trim(),
+      image,
+      price,
+      discountPrice: Number(document.getElementById('f_dprice').value)||0,
+      categoryId: document.getElementById('f_mainCat').value,
+      subcategoryId: document.getElementById('f_subCat').value || null,
+      manufacturer: document.getElementById('f_mfg').value.trim(),
+      quantity: qty,
+      available: document.getElementById('f_avail').value === 'true',
+      featured: document.getElementById('f_featured').checked,
+      isNew: document.getElementById('f_new').checked,
+      discountStart: document.getElementById('f_dstart').value ? new Date(document.getElementById('f_dstart').value).toISOString() : null,
+      discountEnd: document.getElementById('f_dend').value ? new Date(document.getElementById('f_dend').value).toISOString() : null,
+      expiryDate: document.getElementById('f_expiry').value ? document.getElementById('f_expiry').value : null,
+      // preserve fields not in this form
+      rating: existing ? (existing.rating||0) : 0,
+      reviews: existing ? (existing.reviews||0) : 0,
+      views: existing ? (existing.views||0) : 0,
+      createdAt: existing ? existing.createdAt : Date.now()
+    };
+    const saved = StorageService.saveProduct(prod);
+    if(saved === false){ Common.toast('تعذّر الحفظ: مساحة التخزين ممتلئة أو الصورة كبيرة','error'); return; }
+    Common.closeModal();
+    Common.toast('تم الحفظ','success');
+    render();
+  };
+
+  render();
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

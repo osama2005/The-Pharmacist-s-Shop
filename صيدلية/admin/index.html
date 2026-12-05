@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة التحكم - صيدلية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mark">ص</div><span id="sideName">صيدلية</span></div>
+    <nav>
+      <a href="index.html" class="active"><i data-lucide="layout-dashboard"></i> الرئيسية</a>
+      <a href="products.html"><i data-lucide="package"></i> المنتجات</a>
+      <a href="categories.html"><i data-lucide="folder-tree"></i> الأقسام</a>
+      <a href="advertisements.html"><i data-lucide="megaphone"></i> الإعلانات</a>
+      <a href="discounts.html"><i data-lucide="percent"></i> الخصومات</a>
+      <a href="coupons.html"><i data-lucide="ticket"></i> الكوبونات</a>
+      <a href="inventory.html"><i data-lucide="boxes"></i> المخزون</a>
+      <a href="orders.html"><i data-lucide="shopping-bag"></i> الطلبات</a>
+      <a href="backup.html"><i data-lucide="database-backup"></i> نسخ احتياطي</a>
+      <a href="settings.html"><i data-lucide="settings"></i> الإعدادات</a>
+      <a href="#" onclick="Common.logout();return false;"><i data-lucide="log-out"></i> تسجيل الخروج</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>لوحة التحكم</h1>
+      <button class="theme-toggle" onclick="Common.toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="btn btn-outline btn-sm menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="grid grid-2" style="margin-top:24px">
+      <div class="card">
+        <h3 style="margin-bottom:12px;color:var(--primary)">أحدث الطلبات</h3>
+        <div id="recentOrders"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;color:var(--primary)">المنتجات منخفضة المخزون</h3>
+        <div id="lowStock"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:24px">
+      <h3 style="margin-bottom:12px;color:var(--primary)">إحصائيات المبيعات (طلبات حسب الحالة)</h3>
+      <div id="chart"></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:24px">
+      <div class="card">
+        <h3 style="margin-bottom:12px;color:var(--primary)">المبيعات على مدى 14 يوم (د.ع)</h3>
+        <div id="salesChart"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px;color:var(--primary)">الأكثر مبيعاً</h3>
+        <div id="topProducts"></div>
+      </div>
+    </div>
+    <div style="margin-top:24px">
+      <button class="btn btn-outline btn-sm" onclick="resetData()">إعادة ضبط البيانات التجريبية</button>
+    </div>
+  </main>
+</div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/categories.js"></script>
+<script src="../assets/js/products.js"></script>
+<script src="../assets/js/advertisements.js"></script>
+<script src="../assets/js/orders.js"></script>
+<script src="../assets/js/cart.js"></script>
+<script>
+(function(){
+  if (!Common.requireAuth()) return;
+  const settings = StorageService.getSettings();
+  if(settings.pharmacyName) document.getElementById('sideName').textContent = settings.pharmacyName;
+  const products = StorageService.getProducts();
+  const cats = StorageService.getCategories();
+  const orders = StorageService.getOrders();
+  const ads = StorageService.getAdvertisements();
+  const low = products.filter(p=> (p.quantity||0) <= 5);
+  const validOrders = orders.filter(o=>o.status!=='cancelled');
+  const revenue = validOrders.reduce((s,o)=> s + (o.total||0), 0);
+  const avgOrder = validOrders.length ? Math.round(revenue / validOrders.length) : 0;
+  const expiring = products.filter(p=>{ if(!p.expiryDate) return false; const t=new Date(p.expiryDate).getTime(); return !isNaN(t) && t <= Date.now() + 30*86400000; }).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card"><div class="stat-icon"><i data-lucide="package"></i></div><div class="stat-info"><h4>${products.length}</h4><p>إجمالي المنتجات</p></div></div>
+    <div class="stat-card"><div class="stat-icon"><i data-lucide="folder"></i></div><div class="stat-info"><h4>${cats.filter(c=>!c.parent).length}</h4><p>الأقسام الرئيسية</p></div></div>
+    <div class="stat-card"><div class="stat-icon"><i data-lucide="shopping-bag"></i></div><div class="stat-info"><h4>${orders.length}</h4><p>إجمالي الطلبات</p></div></div>
+    <div class="stat-card"><div class="stat-icon"><i data-lucide="bell"></i></div><div class="stat-info"><h4>${orders.filter(o=>o.status==='new').length}</h4><p>الطلبات الجديدة</p></div></div>
+    <div class="stat-card"><div class="stat-icon"><i data-lucide="wallet"></i></div><div class="stat-info"><h4>${Common.formatMoney(revenue)}</h4><p>إجمالي المبيعات</p></div></div>
+    <div class="stat-card"><div class="stat-icon"><i data-lucide="trending-up"></i></div><div class="stat-info"><h4>${Common.formatMoney(avgOrder)}</h4><p>متوسط الطلب</p></div></div>
+    <div class="stat-card"><div class="stat-icon"><i data-lucide="megaphone"></i></div><div class="stat-info"><h4>${ads.filter(a=>Ads.isActive(a)).length}</h4><p>الإعلانات النشطة</p></div></div>
+    <div class="stat-card"><div class="stat-icon"><i data-lucide="alert-triangle"></i></div><div class="stat-info"><h4>${low.length}</h4><p>منخفضة المخزون</p></div></div>
+    <div class="stat-card"><div class="stat-icon"><i data-lucide="calendar-clock"></i></div><div class="stat-info"><h4>${expiring}</h4><p>تنتهي خلال 30 يوم</p></div></div>
+  `;
+  // recent orders
+  const ro = document.getElementById('recentOrders');
+  if(!orders.length){ ro.innerHTML='<div class="empty-state">لا توجد طلبات</div>'; }
+  else {
+    ro.innerHTML = `<div class="table-wrap"><table><thead><tr><th>رقم</th><th>الاسم</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>
+      ${orders.slice(0,5).map(o=>`<tr><td>${o.orderNumber}</td><td>${Common.escapeHtml(o.customerName)}</td><td>${Common.formatMoney(o.total)}</td><td><span class="badge ${Orders.statusClass(o.status)}">${Orders.statusLabel(o.status)}</span></td></tr>`).join('')}
+    </tbody></table></div>`;
+  }
+  // low stock
+  const ls = document.getElementById('lowStock');
+  if(!low.length){ ls.innerHTML='<div class="empty-state">لا توجد</div>'; }
+  else ls.innerHTML = low.map(p=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span>${Common.escapeHtml(p.name)}</span><span class="badge badge-low">${p.quantity}</span></div>`).join('');
+  // chart
+  const counts = {};
+  orders.forEach(o=>{ counts[o.status]=(counts[o.status]||0)+1; });
+  const data = Object.keys(Orders.STATUSES).map(k=>({label:Orders.statusLabel(k), value: counts[k]||0}));
+  Common.renderBarChart(document.getElementById('chart'), data);
+
+  // Sales over time (last 14 days, excluding cancelled)
+  const days = [];
+  for(let i=13;i>=0;i--){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-i); days.push({ key:d.toISOString().slice(0,10), label:d.toLocaleDateString('ar-IQ',{month:'numeric',day:'numeric'}), value:0 }); }
+  const dayMap = {}; days.forEach(d=>dayMap[d.key]=d);
+  validOrders.forEach(o=>{ const k=new Date(o.createdAt||Date.now()).toISOString().slice(0,10); if(dayMap[k]) dayMap[k].value += (o.total||0); });
+  Common.renderBarChart(document.getElementById('salesChart'), days.map(d=>({label:d.label, value:Math.round(d.value)})));
+
+  // Top selling products by quantity
+  const prodMap = {};
+  validOrders.forEach(o=> (o.items||[]).forEach(it=>{ prodMap[it.name]=(prodMap[it.name]||0)+(it.qty||0); }));
+  const top = Object.keys(prodMap).map(name=>({label:name, value:prodMap[name]})).sort((a,b)=>b.value-a.value).slice(0,8);
+  Common.renderBarChart(document.getElementById('topProducts'), top.length ? top : [{label:'لا توجد مبيعات بعد', value:0}]);
+  if(window.lucide) lucide.createIcons();
+})();
+function resetData(){
+  Common.confirmDialog('سيتم حذف جميع البيانات وإعادة تعيين البيانات التجريبية. متابعة؟').then(ok=>{
+    if(!ok) return;
+    StorageService.resetAll();
+    location.reload();
+  });
+}
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>
