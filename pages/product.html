@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تفاصيل المنتج - صيدلية النور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/storefront.css">
+</head>
+<body>
+
+<div class="announce-bar">
+  <div class="announce-inner">
+    <span><i data-lucide="truck"></i> توصيل سريع خلال 24 ساعة</span>
+    <span class="announce-sep"></span>
+    <span><i data-lucide="shield-check"></i> منتجات أصلية مضمونة 100%</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner container">
+    <a href="../index.html" class="logo">
+      <div class="mark">ص</div>
+      <div class="logo-text">
+        <strong id="pharmacyName">صيدلية النور</strong>
+        <small>صحة تبدأ من العناية</small>
+      </div>
+    </a>
+    <form class="search-bar" id="searchForm">
+      <input type="text" id="searchInput" placeholder="ابحث عن منتج أو علامة تجارية...">
+      <button type="submit" aria-label="بحث"><i data-lucide="search"></i></button>
+    </form>
+    <nav class="nav-links">
+      <a href="../index.html">الرئيسية</a>
+      <a href="category.html">الأقسام</a>
+      <a href="contact.html">تواصل معنا</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" onclick="Common.toggleTheme()" aria-label="تبديل الوضع">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="cart.html" class="cart-icon" aria-label="سلة المشتريات">
+        <i data-lucide="shopping-bag"></i>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container page-main">
+  <div class="breadcrumb" id="breadcrumb"></div>
+  <div id="productDetail"></div>
+
+  <section class="section" id="similarSection">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">قد يعجبك أيضاً</span>
+        <h2 class="section-title">منتجات مشابهة</h2>
+        <p class="section-sub">اختيارات من نفس القسم لتكمل روتينك.</p>
+      </div>
+    </div>
+    <div class="products-grid" id="similar"></div>
+  </section>
+
+  <section class="section" id="reviewsSection" style="display:none">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">آراء العملاء</span>
+        <h2 class="section-title">التقييمات والمراجعات</h2>
+      </div>
+    </div>
+    <div class="reviews-summary" id="reviewsSummary"></div>
+    <div id="reviewsList"></div>
+    <div class="review-form-card" id="reviewForm"></div>
+  </section>
+</main>
+
+<footer class="footer footer-mini">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© <span id="footerYear">2026</span> صيدلية النور. جميع الحقوق محفوظة.</span>
+      <a href="../index.html">العودة للرئيسية</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/visitor-prefs.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/categories.js"></script>
+<script src="../assets/js/products.js"></script>
+<script src="../assets/js/cart.js"></script>
+<script src="../assets/js/storefront.js"></script>
+<script>
+(function(){
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  const cats = StorageService.getCategories();
+  const settings = StorageService.getSettings();
+  if (settings.pharmacyName) document.getElementById('pharmacyName').textContent = settings.pharmacyName;
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+  const preview = params.get('preview') === '1';
+  let p = null;
+  if (preview) { try { p = JSON.parse(localStorage.getItem('pharmacy_previewProduct') || 'null'); } catch (e) { p = null; } }
+  if (!p) p = StorageService.getProducts().find(x => x.id === id);
+  const detail = document.getElementById('productDetail');
+  const similarSection = document.getElementById('similarSection');
+
+  function empty(msg){
+    similarSection.style.display = 'none';
+    detail.innerHTML = `<div class="empty-state">
+      <i data-lucide="package-x"></i>
+      <p>${msg}</p>
+      <a href="category.html" class="btn btn-primary btn-sm">تصفح المنتجات</a>
+    </div>`;
+    document.getElementById('breadcrumb').innerHTML = '<a href="../index.html">الرئيسية</a> <span>/</span> <a href="category.html">الأقسام</a>';
+    if (window.lucide) lucide.createIcons();
+  }
+
+  if (!p) { empty(preview ? 'لا توجد معاينة. افتح المعاينة من صفحة إضافة المنتج.' : 'المنتج غير موجود أو تم حذفه.'); return; }
+
+  // PREVIEW MODE (unpublished draft): no tracking, no edits, no add-to-cart.
+  if (preview) {
+    const reviewsSection = document.getElementById('reviewsSection');
+    if (reviewsSection) reviewsSection.style.display = 'none';
+    if (similarSection) similarSection.style.display = 'none';
+    document.title = 'معاينة: ' + (p.name || 'منتج') + ' - صيدلية النور';
+    const banner = document.createElement('div');
+    banner.className = 'preview-banner';
+    banner.innerHTML = `<i data-lucide="eye"></i><div><strong>معاينة قبل النشر</strong><span>هذا كيف سيظهر المنتج للزائر. <em>غير منشور بعد</em>؛ لا يمكن الإضافة للسلة، ولا يُحفظ أي شيء.</span></div><button type="button" class="btn btn-outline btn-sm" onclick="window.close()">إغلاق</button>`;
+    detail.parentNode.insertBefore(banner, detail);
+  } else {
+    StorageService.updateProduct(p.id, { views: (p.views || 0) + 1 });
+    StorageService.addRecentlyViewed(p.id);
+  }
+  const ep = Prods.effectivePrice(p);
+  const disc = Prods.discountPercent(p);
+  const stock = Prods.inStock(p);
+  const category = Cats.getCategoryById(cats, p.subcategoryId || p.categoryId);
+  const mainCat = Cats.getCategoryById(cats, p.categoryId);
+  const rating = Number(p.rating) || 4.8;
+  const reviews = Number(p.reviews) || 0;
+
+  document.title = p.name + ' - صيدلية النور';
+
+  let crumbs = `<a href="../index.html">الرئيسية</a> <span>/</span> <a href="category.html">الأقسام</a>`;
+  if (mainCat) crumbs += ` <span>/</span> <a href="category.html?cat=${encodeURIComponent(mainCat.id)}">${Common.escapeHtml(mainCat.name)}</a>`;
+  if (category && category.parent) crumbs += ` <span>/</span> <a href="category.html?cat=${encodeURIComponent(mainCat ? mainCat.id : category.parent)}&sub=${encodeURIComponent(category.id)}">${Common.escapeHtml(category.name)}</a>`;
+  crumbs += ` <span>/</span> <span class="current">${Common.escapeHtml(p.name)}</span>`;
+  document.getElementById('breadcrumb').innerHTML = crumbs;
+
+  detail.innerHTML = `
+    <div class="product-detail">
+      <div class="pd-media">
+        <div class="pd-image"><img src="${p.image}" alt="${Common.escapeHtml(p.name)}" loading="lazy"></div>
+        ${disc > 0 ? `<span class="pd-media-badge">خصم ${disc}%</span>` : ''}
+      </div>
+      <div class="pd-info">
+        <div class="pd-top">
+          <span class="p-cat">${Common.escapeHtml(category ? category.name : '')}</span>
+          <span class="badge ${stock ? 'badge-ready' : 'badge-cancelled'}">${stock ? 'متوفر في المخزون' : 'نفد المخزون'}</span>
+        </div>
+        <h1>${Common.escapeHtml(p.name)}</h1>
+        <div class="p-rating"><span class="stars">★★★★★</span><span>${rating.toFixed(1)}${reviews ? ` (${reviews} تقييم)` : ''}</span></div>
+        <p class="pd-desc">${Common.escapeHtml(p.description || '')}</p>
+
+        <div class="pd-price">
+          <span class="price-now">${Common.formatMoney(ep)}</span>
+          ${disc > 0 ? `<span class="price-old">${Common.formatMoney(p.price)}</span><span class="discount-tag">-${disc}%</span>` : ''}
+        </div>
+
+        <div class="pd-meta">
+          <div><i data-lucide="building-2"></i><span>الشركة<br><strong>${Common.escapeHtml(p.manufacturer || '-')}</strong></span></div>
+          <div><i data-lucide="tag"></i><span>القسم<br><strong>${Common.escapeHtml(Cats.getCategoryPath(cats, p.subcategoryId || p.categoryId) || '-')}</strong></span></div>
+          <div><i data-lucide="package-check"></i><span>المخزون<br><strong>${stock ? p.quantity + ' قطعة' : 'غير متوفر'}</strong></span></div>
+        </div>
+
+        <div class="pd-buy">
+          <div class="qty-control">
+            <button type="button" onclick="changeQty(-1)" aria-label="تقليل">−</button>
+            <input type="number" id="qty" value="1" min="1" max="${p.quantity || 0}">
+            <button type="button" onclick="changeQty(1)" aria-label="زيادة">+</button>
+          </div>
+          <button type="button" class="btn btn-primary" onclick="addCart()" ${stock ? '' : 'disabled'} ${preview ? 'disabled' : ''}>
+            <i data-lucide="shopping-bag"></i> إضافة إلى السلة
+          </button>
+        </div>
+
+        <div class="pd-notes">
+          <strong>ملاحظة صيدلانية</strong>
+          يُنصح باستخدام المنتج وفق التعليمات المدوّنة على العبوة، واستشارة الصيدلي عند وجود حساسية أو استخدام أدوية أخرى.
+        </div>
+      </div>
+    </div>`;
+
+  // Similar products
+  let similar = StorageService.getProducts().filter(x => x.id !== p.id && x.categoryId === p.categoryId);
+  if (!similar.length) similar = StorageService.getProducts().filter(x => x.id !== p.id).slice(0, 4);
+  similar = similar.slice(0, 4);
+
+  document.getElementById('similar').innerHTML = similar.map(sp => {
+    const cat = Cats.getCategoryById(cats, sp.categoryId);
+    return Prods.cardHtml(sp, { category: cat ? cat.name : '' });
+  }).join('') || '<div class="empty-state"><i data-lucide="package"></i><p>لا توجد منتجات مشابهة</p></div>';
+
+  // Reviews
+  if (!preview) renderReviews();
+  function renderReviews(){
+    const sec = document.getElementById('reviewsSection');
+    if(!sec) return;
+    sec.style.display = '';
+    const revs = StorageService.getReviews(p.id);
+    const baseRating = Number(p.rating)||0, baseCount = Number(p.reviews)||0;
+    const localAvg = revs.length ? revs.reduce((s,r)=>s+Number(r.rating||0),0)/revs.length : null;
+    const summary = document.getElementById('reviewsSummary');
+    summary.innerHTML = `
+      <div class="rs-main"><strong>${baseRating.toFixed(1)}</strong><span class="stars">★★★★★</span><span class="rs-sub">تقييم المنتج${baseCount?` (${baseCount})`:''}</span></div>
+      ${localAvg!==null ? `<div class="rs-local">متوسط تقييمات هذا المتصفح: <strong>${localAvg.toFixed(1)}</strong> (${revs.length})</div>` : ''}`;
+    const list = document.getElementById('reviewsList');
+    list.innerHTML = revs.length ? revs.map(r=>`
+      <div class="review-item">
+        <div class="ri-top"><strong>${Common.escapeHtml(r.name||'زبون')}</strong>
+          <span class="ri-stars">${'★'.repeat(Math.round(r.rating))}${'☆'.repeat(5-Math.round(r.rating))}</span>
+          <span class="ri-date">${Common.shortDate(r.createdAt)}</span></div>
+        <p>${Common.escapeHtml(r.comment||'')}</p>
+      </div>`).join('') : '<p class="muted" style="font-size:12px;color:var(--muted);padding:10px 0">لا توجد مراجعات بعد. كن أول من يقيّم!</p>';
+    const form = document.getElementById('reviewForm');
+    form.innerHTML = `
+      <h4>أضف تقييمك</h4>
+      <div class="form-row">
+        <div class="form-group"><label>اسمك</label><input type="text" id="rv_name" placeholder="اسمك"></div>
+        <div class="form-group"><label>التقييم</label>
+          <select id="rv_rating"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>تعليق (اختياري)</label><textarea id="rv_comment" rows="2" placeholder="شارك تجربتك..."></textarea></div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="submitReview()">إرسال التقييم</button>
+      <p style="font-size:10.5px;color:var(--muted);margin-top:8px">التقييم محفوظ محلياً على هذا المتصفح فقط.</p>`;
+  }
+
+  window.submitReview = function(){
+    if (preview) { Common.toast('غير منشور بعد','info'); return; }
+    const rating = parseInt(document.getElementById('rv_rating').value)||5;
+    const name = (document.getElementById('rv_name').value||'').trim() || 'زبون';
+    const comment = (document.getElementById('rv_comment').value||'').trim();
+    StorageService.addReview({ id: Common.uid(), productId: p.id, name, rating, comment, createdAt: Date.now() });
+    Common.toast('تم إرسال تقييمك','success');
+    renderReviews();
+    if(window.lucide) lucide.createIcons();
+  };
+
+  window.changeQty = function(d){
+    const i = document.getElementById('qty');
+    let v = parseInt(i.value || 1) + d;
+    v = Math.max(1, Math.min(v, p.quantity || 1));
+    i.value = v;
+  };
+
+  window.addCart = function(){
+    if (preview) { Common.toast('غير منشور بعد — لا يمكن الإضافة للسلة في المعاينة','info'); return; }
+    const qty = parseInt(document.getElementById('qty').value || 1);
+    const r = Cart.addToCart(p.id, qty);
+    if (r.ok) { Common.toast('تمت الإضافة إلى السلة', 'success'); Cart.updateCartBadge(); }
+    else Common.toast(r.msg, 'error');
+  };
+
+  Cart.updateCartBadge();
+  Common.setupLazyImages();
+  if (window.lucide) lucide.createIcons();
+})();
+
+document.getElementById('searchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = document.getElementById('searchInput').value.trim();
+  location.href = 'category.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+});
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الخصومات - لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mark">ص</div><span id="sideName">صيدلية</span></div>
+    <nav>
+      <a href="index.html"><i data-lucide="layout-dashboard"></i> الرئيسية</a>
+      <a href="products.html"><i data-lucide="package"></i> المنتجات</a>
+      <a href="categories.html"><i data-lucide="folder-tree"></i> الأقسام</a>
+      <a href="advertisements.html"><i data-lucide="megaphone"></i> الإعلانات</a>
+      <a href="discounts.html" class="active"><i data-lucide="percent"></i> الخصومات</a>
+      <a href="coupons.html"><i data-lucide="ticket"></i> الكوبونات</a>
+      <a href="inventory.html"><i data-lucide="boxes"></i> المخزون</a>
+      <a href="orders.html"><i data-lucide="shopping-bag"></i> الطلبات</a>
+      <a href="backup.html"><i data-lucide="database-backup"></i> نسخ احتياطي</a>
+      <a href="settings.html"><i data-lucide="settings"></i> الإعدادات</a>
+      <a href="#" onclick="Common.logout();return false;"><i data-lucide="log-out"></i> تسجيل الخروج</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>إدارة الخصومات</h1>
+      <button class="theme-toggle" onclick="Common.toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="btn btn-outline btn-sm menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-primary" onclick="openForm()"><i data-lucide="plus"></i> إضافة خصم</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>المنتج</th><th>النسبة</th><th>السعر بعد الخصم</th><th>البداية</th><th>النهاية</th><th>الحالة</th><th>الإجراءات</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div id="empty"></div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/products.js"></script>
+<script>
+(function(){
+  if (!Common.requireAuth()) return;
+  const settings = StorageService.getSettings();
+  if(settings.pharmacyName) document.getElementById('sideName').textContent = settings.pharmacyName;
+
+  function render(){
+    const discounts = StorageService.getDiscounts();
+    const products = StorageService.getProducts();
+    const tbody = document.getElementById('tbody');
+    if(!discounts.length){ tbody.innerHTML=''; document.getElementById('empty').innerHTML='<div class="empty-state">لا توجد خصومات</div>'; return; }
+    document.getElementById('empty').innerHTML='';
+    tbody.innerHTML = discounts.map(d=>{
+      const p = products.find(x=>x.id===d.productId);
+      const now=Date.now();
+      const active = d.active!==false && (!d.startDate||new Date(d.startDate).getTime()<=now) && (!d.endDate||new Date(d.endDate).getTime()>=now);
+      const finalPrice = d.priceAfter ? Number(d.priceAfter) : (p && d.percent ? Math.round(p.price * (1 - d.percent/100)) : 0);
+      return `<tr>
+        <td>${p?Common.escapeHtml(p.name):'-'}</td>
+        <td>${d.percent||0}%</td>
+        <td>${finalPrice ? Common.formatMoney(finalPrice) : '-'}</td>
+        <td>${d.startDate||'-'}</td>
+        <td>${d.endDate||'-'}</td>
+        <td><span class="badge ${active?'badge-ready':'badge-cancelled'}">${active?'نشط':'غير نشط'}</span></td>
+        <td>
+          <button class="btn btn-outline btn-sm" onclick="cancelDiscount('${d.id}')">إلغاء</button>
+          <button class="btn btn-danger btn-sm" onclick="delDiscount('${d.id}')">حذف</button>
+        </td>
+      </tr>`;
+    }).join('');
+    if(window.lucide) lucide.createIcons();
+  }
+
+  window.cancelDiscount = function(id){
+    StorageService.updateDiscount(id, { active: false });
+    Common.toast('تم الإلغاء','success');
+    render();
+  };
+  window.delDiscount = function(id){
+    Common.confirmDialog('حذف الخصم؟').then(ok=>{
+      if(!ok) return;
+      StorageService.deleteDiscount(id);
+      Common.toast('تم الحذف','success');
+      render();
+    });
+  };
+
+  window.openForm = function(){
+    const products = StorageService.getProducts();
+    if(!products.length){ Common.toast('أضف منتجاً أولاً','error'); return; }
+    const modalHtml = `
+      <div class="modal-header"><h3>إضافة خصم</h3><button class="btn btn-ghost" onclick="Common.closeModal()">×</button></div>
+      <div class="modal-body">
+        <form id="dForm">
+          <div class="form-group"><label>المنتج</label>
+            <select id="f_product" required>${products.map(p=>`<option value="${p.id}">${Common.escapeHtml(p.name)}</option>`).join('')}</select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>النسبة %</label><input type="number" id="f_percent" value="10" min="0" max="100"></div>
+            <div class="form-group"><label>السعر بعد الخصم (اختياري)</label><input type="number" id="f_price" value="0" min="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>تاريخ البداية</label><input type="date" id="f_start"></div>
+            <div class="form-group"><label>تاريخ النهاية</label><input type="date" id="f_end"></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="Common.closeModal()">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveDiscount()">حفظ</button>
+      </div>`;
+    Common.openModal(modalHtml);
+  };
+
+  window.saveDiscount = function(){
+    const productId = document.getElementById('f_product').value;
+    const percent = Number(document.getElementById('f_percent').value)||0;
+    const priceAfter = Number(document.getElementById('f_price').value)||0;
+    const start = document.getElementById('f_start').value;
+    const end = document.getElementById('f_end').value;
+    const d = { id: Common.uid(), productId, percent, priceAfter: priceAfter||null, startDate: start, endDate: end, active: true };
+    StorageService.saveDiscount(d);
+    Common.closeModal();
+    Common.toast('تم الحفظ','success');
+    render();
+  };
+
+  render();
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

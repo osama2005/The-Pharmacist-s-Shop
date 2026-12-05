@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صيدلية النور - متجر إلكتروني</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="assets/css/global.css">
+<link rel="stylesheet" href="assets/css/storefront.css">
+</head>
+<body>
+
+<div class="announce-bar">
+  <div class="announce-inner">
+    <span><i data-lucide="truck"></i> توصيل سريع خلال 24 ساعة</span>
+    <span class="announce-sep"></span>
+    <span><i data-lucide="shield-check"></i> منتجات أصلية مضمونة 100%</span>
+    <span class="announce-sep"></span>
+    <a href="pages/category.html"><i data-lucide="gift"></i> خصومات تصل إلى 30%</a>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner container">
+    <a href="index.html" class="logo">
+      <div class="mark">ص</div>
+      <div class="logo-text">
+        <strong id="pharmacyName">صيدلية النور</strong>
+        <small>صحة تبدأ من العناية</small>
+      </div>
+    </a>
+    <form class="search-bar" id="searchForm">
+      <input type="text" id="searchInput" placeholder="ابحث عن منتج أو علامة تجارية...">
+      <button type="submit" aria-label="بحث"><i data-lucide="search"></i></button>
+    </form>
+    <nav class="nav-links">
+      <a href="index.html" class="active">الرئيسية</a>
+      <a href="pages/category.html">الأقسام</a>
+      <a href="pages/contact.html">تواصل معنا</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" onclick="Common.toggleTheme()" aria-label="تبديل الوضع">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="pages/cart.html" class="cart-icon" aria-label="سلة المشتريات">
+        <i data-lucide="shopping-bag"></i>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="hero-eyebrow"><i data-lucide="sparkles"></i> عناية فاخرة بثقة صيدلانية</span>
+      <h1>جمالك وصحتك<br><span class="gold-text">تبدأ من هنا</span></h1>
+      <p id="heroDesc">منتجات أصلية منتقاة بعناية، من أفضل العلامات العالمية للعناية بالبشرة والشعر والفيتامينات — مع توصيل سريع واستشارة صيدلانية موثوقة.</p>
+      <div class="hero-actions">
+        <a href="pages/category.html" class="btn btn-primary btn-lg">تسوّق الآن <i data-lucide="arrow-left"></i></a>
+        <a href="pages/category.html?featured=1" class="btn btn-outline btn-lg">المنتجات المميزة</a>
+      </div>
+      <div class="hero-stats">
+        <div><strong>+500</strong><span>منتج أصلي</span></div>
+        <div><strong>+12K</strong><span>عميل سعيد</span></div>
+        <div><strong>24/7</strong><span>استشارة ودعم</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-image-wrap">
+        <img id="heroImg" src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800" alt="عناية فاخرة" loading="lazy">
+      </div>
+      <div class="float-card float-card-top">
+        <span class="float-icon"><i data-lucide="shield-check"></i></span>
+        <div><strong>أصلي 100%</strong><small>مصادر موثوقة</small></div>
+      </div>
+      <div class="float-card float-card-bottom">
+        <span class="float-icon"><i data-lucide="star"></i></span>
+        <div><strong>4.9 / 5</strong><small>تقييم العملاء</small></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust -->
+  <div class="trust-strip">
+    <div class="trust-item">
+      <span class="trust-icon"><i data-lucide="truck"></i></span>
+      <div><strong>توصيل سريع</strong><span>خلال 24 ساعة داخل المدينة</span></div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon"><i data-lucide="badge-check"></i></span>
+      <div><strong>منتجات أصلية</strong><span>ضمان الجودة والمصدر</span></div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon"><i data-lucide="headphones"></i></span>
+      <div><strong>استشارة مجانية</strong><span>فريق صيدلي متخصص</span></div>
+    </div>
+    <div class="trust-item">
+      <span class="trust-icon"><i data-lucide="rotate-ccw"></i></span>
+      <div><strong>إرجاع سهل</strong><span>خلال 7 أيام من الاستلام</span></div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">تسوّق بذكاء</span>
+        <h2 class="section-title">تسوّق حسب احتياجك</h2>
+        <p class="section-sub">أقسام منتقاة بعناية تغطي كل ما تحتاجه لروتين صحي متكامل.</p>
+      </div>
+      <a href="pages/category.html" class="section-link">كل الأقسام <i data-lucide="arrow-left"></i></a>
+    </div>
+    <div class="cat-grid" id="mainCats"></div>
+  </section>
+
+  <!-- Featured -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">اختياراتنا لك</span>
+        <h2 class="section-title">منتجات مميزة</h2>
+        <p class="section-sub">الأكثر طلباً وثقة من عملائنا.</p>
+      </div>
+      <a href="pages/category.html?featured=1" class="section-link">عرض الكل <i data-lucide="arrow-left"></i></a>
+    </div>
+    <div class="products-grid" id="featuredProducts"></div>
+  </section>
+
+  <!-- New arrivals -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">وصل حديثاً</span>
+        <h2 class="section-title">أحدث المنتجات</h2>
+        <p class="section-sub">اكتشف أحدث الإضافات إلى رفوفنا.</p>
+      </div>
+      <a href="pages/category.html?sort=newest" class="section-link">عرض الكل <i data-lucide="arrow-left"></i></a>
+    </div>
+    <div class="products-grid" id="newProducts"></div>
+  </section>
+
+  <!-- Offers -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">وفّر أكثر</span>
+        <h2 class="section-title">العروض والخصومات</h2>
+        <p class="section-sub">عروض محدودة على منتجات مختارة.</p>
+      </div>
+      <a href="pages/category.html" class="section-link">تسوّق العروض <i data-lucide="arrow-left"></i></a>
+    </div>
+    <div class="products-grid" id="discountProducts"></div>
+  </section>
+
+  <!-- Most viewed -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">الأكثر مشاهدة</span>
+        <h2 class="section-title">يختاره الجميع</h2>
+        <p class="section-sub">المنتجات التي يتابعها عملاؤنا أكثر من غيرها.</p>
+      </div>
+    </div>
+    <div class="products-grid" id="mostViewed"></div>
+  </section>
+
+  <!-- Recently viewed -->
+  <section class="section" id="recentlyViewedSection" style="display:none">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">آخر ما شاهدت</span>
+        <h2 class="section-title">عد لما أعجبك</h2>
+        <p class="section-sub">المنتجات التي فتحتها مؤخراً.</p>
+      </div>
+    </div>
+    <div class="products-grid" id="recentlyViewed"></div>
+  </section>
+
+  <!-- Ads -->
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <span class="section-eyebrow">حملاتنا</span>
+        <h2 class="section-title">عروض لا تفوّت</h2>
+        <p class="section-sub">استفد من العروض الموسمية قبل انتهائها.</p>
+      </div>
+    </div>
+    <div class="ads-grid" id="adsList"></div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-band">
+    <div>
+      <span class="section-eyebrow">نحن هنا من أجلك</span>
+      <h2>استشارة صيدلانية مجانية</h2>
+      <p>فريقنا جاهز لمساعدتك في اختيار المنتج المناسب لاحتياجك.</p>
+    </div>
+    <a href="pages/contact.html" class="btn btn-secondary btn-lg"><i data-lucide="message-circle"></i> تواصل معنا</a>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="index.html" class="logo">
+          <div class="mark">ص</div>
+          <div class="logo-text"><strong>صيدلية النور</strong><small>صحة تبدأ من العناية</small></div>
+        </a>
+        <p>متجر إلكتروني متخصص بالعناية الشخصية والفيتامينات، بمنتجات أصلية واستشارة صيدلانية موثوقة.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="فيسبوك"><i data-lucide="globe"></i></a>
+          <a href="#" aria-label="إنستغرام"><i data-lucide="camera"></i></a>
+          <a href="#" aria-label="واتساب"><i data-lucide="phone"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4>تسوّق</h4>
+        <div class="footer-links">
+          <a href="pages/category.html">كل المنتجات</a>
+          <a href="pages/category.html?featured=1">المنتجات المميزة</a>
+          <a href="pages/category.html?sort=newest">وصل حديثاً</a>
+          <a href="pages/cart.html">سلة المشتريات</a>
+        </div>
+      </div>
+      <div>
+        <h4>روابط سريعة</h4>
+        <div class="footer-links">
+          <a href="index.html">الرئيسية</a>
+          <a href="pages/contact.html">تواصل معنا</a>
+          <a href="login.html">لوحة الصيدلي</a>
+        </div>
+      </div>
+      <div>
+        <h4>تواصل معنا</h4>
+        <div class="footer-contact-row"><i data-lucide="phone"></i><span id="footerPhone">07701234567</span></div>
+        <div class="footer-contact-row"><i data-lucide="map-pin"></i><span id="footerAddress">بغداد، العراق</span></div>
+        <div class="footer-contact-row"><i data-lucide="clock"></i><span>يومياً 9 صباحاً - 11 مساءً</span></div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="footerYear">2026</span> صيدلية النور. جميع الحقوق محفوظة.</span>
+      <span>البيانات محفوظة محلياً على متصفحك فقط</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="data/initial-data.js"></script>
+<script src="assets/js/storage.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/visitor-prefs.js"></script>
+<script src="assets/js/init.js"></script>
+<script src="assets/js/categories.js"></script>
+<script src="assets/js/products.js"></script>
+<script src="assets/js/advertisements.js"></script>
+<script src="assets/js/cart.js"></script>
+<script src="assets/js/storefront.js"></script>
+<script>
+(function(){
+  const settings = StorageService.getSettings();
+  if (settings.pharmacyName) {
+    const nameEl = document.getElementById('pharmacyName');
+    if (nameEl) nameEl.textContent = settings.pharmacyName;
+  }
+  if (settings.phone) document.getElementById('footerPhone').textContent = settings.phone;
+  if (settings.address) document.getElementById('footerAddress').textContent = settings.address;
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+  window.addCart = function(id){
+    const r = Cart.addToCart(id, 1);
+    if (r.ok) { Common.toast('تمت الإضافة إلى السلة', 'success'); Cart.updateCartBadge(); }
+    else Common.toast(r.msg, 'error');
+  };
+
+  const cats = StorageService.getCategories();
+  const products = StorageService.getProducts();
+  const catIcons = { c1:'sparkles', c2:'droplets', c3:'flower-2', c4:'pill' };
+
+  function catName(id){
+    const c = Cats.getCategoryById(cats, id);
+    return c ? c.name : '';
+  }
+  function productCard(p){
+    return Prods.cardHtml(p, { base: 'pages/', category: catName(p.categoryId) });
+  }
+  function emptyState(icon, text, action){
+    return `<div class="empty-state"><i data-lucide="${icon}"></i><p>${text}</p>${action || ''}</div>`;
+  }
+
+  // Categories
+  const mainCats = Cats.getMainCategories(cats).filter(c => c.visible !== false);
+  document.getElementById('mainCats').innerHTML = mainCats.map(c => {
+    const count = products.filter(p => p.categoryId === c.id ||
+      (p.subcategoryId && Cats.getCategoryById(cats, p.subcategoryId)?.parent === c.id)).length;
+    return `<a class="cat-card" href="pages/category.html?cat=${encodeURIComponent(c.id)}">
+      <div class="cat-icon">${c.image ? `<img src="${Common.escapeHtml(c.image)}" class="cat-img" alt="${Common.escapeHtml(c.name)}">` : `<i data-lucide="${catIcons[c.id] || 'pill'}"></i>`}</div>
+      <div class="cat-info"><h4>${Common.escapeHtml(c.name)}</h4><span>${count} منتج</span></div>
+      <span class="cat-arrow"><i data-lucide="chevron-left"></i></span>
+    </a>`;
+  }).join('') || emptyState('package', 'لا توجد أقسام حالياً');
+
+  // Product sections
+  const featured = products.filter(p => p.featured).slice(0, 4);
+  const newest = products.slice().sort((a,b) => (b.createdAt||0) - (a.createdAt||0)).slice(0, 8);
+  const offers = products.filter(p => Prods.discountPercent(p) > 0).slice(0, 8);
+  const viewed = products.slice().sort((a,b) => (b.views||0) - (a.views||0)).slice(0, 8);
+
+  const hideSection = (id) => { const el = document.getElementById(id); if (el && el.closest('.section')) el.closest('.section').style.display = 'none'; };
+
+  if (!products.length) {
+    // Empty storefront: clean, intentional "coming soon" state instead of empty grids.
+    document.getElementById('featuredProducts').innerHTML = `
+      <div class="store-empty">
+        <span class="se-icon"><i data-lucide="package-open"></i></span>
+        <h3>المتجر قيد التجهيز</h3>
+        <p>لم تُضف أي منتجات بعد. ستظهر هنا المنتجات تلقائياً فور إضافتها من لوحة التحكم.</p>
+        <div class="se-actions">
+          <a href="login.html" class="btn btn-primary"><i data-lucide="settings"></i> لوحة التحكم</a>
+          <a href="pages/contact.html" class="btn btn-outline">تواصل معنا</a>
+        </div>
+      </div>`;
+    hideSection('newProducts');
+    hideSection('discountProducts');
+    hideSection('mostViewed');
+    // Ads reference products; hide while empty.
+    const adsSec = document.getElementById('adsList');
+    if (adsSec && adsSec.closest('.section')) adsSec.closest('.section').style.display = 'none';
+  } else {
+    document.getElementById('featuredProducts').innerHTML = featured.map(productCard).join('') ||
+      emptyState('star', 'لا توجد منتجات مميزة حالياً', '<a href="pages/category.html" class="btn btn-outline btn-sm">تصفح المنتجات</a>');
+    document.getElementById('newProducts').innerHTML = newest.map(productCard).join('') ||
+      emptyState('sparkles', 'لا توجد منتجات جديدة حالياً');
+    document.getElementById('discountProducts').innerHTML = offers.map(productCard).join('') ||
+      emptyState('tag', 'لا توجد عروض حالياً', '<a href="pages/category.html" class="btn btn-outline btn-sm">تصفح المنتجات</a>');
+    document.getElementById('mostViewed').innerHTML = viewed.map(productCard).join('') ||
+      emptyState('eye', 'لا توجد بيانات مشاهدة بعد');
+  }
+
+  // Ads
+  const ads = StorageService.getAdvertisements().filter(a => Ads.isActive(a)).sort((a,b) => (a.order||0) - (b.order||0));
+  document.getElementById('adsList').innerHTML = ads.map(a => `
+    <div class="ad-banner">
+      <img data-src="${a.image}" alt="${Common.escapeHtml(a.title)}" loading="lazy">
+      <div class="overlay">
+        <span class="ad-kicker">عرض محدود</span>
+        <h3>${Common.escapeHtml(a.title)}</h3>
+        <p>${Common.escapeHtml(a.description || '')}</p>
+        <a href="${a.productId ? 'pages/product.html?id=' + encodeURIComponent(a.productId) : 'pages/category.html'}" class="btn btn-secondary btn-sm">تسوّق الآن <i data-lucide="arrow-left"></i></a>
+      </div>
+    </div>`).join('') || emptyState('megaphone', 'لا توجد إعلانات نشطة حالياً');
+
+  // Hero image from the first active ad when available
+  if (ads.length && ads[0].image) document.getElementById('heroImg').src = ads[0].image;
+  
+  // Recently viewed (local)
+  (function(){
+    const ids = StorageService.getRecentlyViewed();
+    const map = {}; products.forEach(p => map[p.id] = p);
+    const rv = ids.map(id => map[id]).filter(Boolean);
+    const sec = document.getElementById('recentlyViewedSection');
+    const grid = document.getElementById('recentlyViewed');
+    if (rv.length && sec && grid) { sec.style.display = ''; grid.innerHTML = rv.map(productCard).join(''); }
+  })();
+  Cart.updateCartBadge();
+  Common.setupLazyImages();
+  if (window.lucide) lucide.createIcons();
+})();
+
+document.getElementById('searchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = document.getElementById('searchInput').value.trim();
+  location.href = 'pages/category.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+});
+</script>
+<script src="assets/js/transitions.js"></script>
+<script src="assets/js/icons.js"></script>
+</body>
+</html>

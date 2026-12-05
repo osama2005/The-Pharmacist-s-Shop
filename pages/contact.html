@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اتصل بنا - صيدلية النور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/storefront.css">
+</head>
+<body>
+
+<div class="announce-bar">
+  <div class="announce-inner">
+    <span><i data-lucide="headphones"></i> استشارة صيدلانية مجانية</span>
+    <span class="announce-sep"></span>
+    <span><i data-lucide="clock"></i> يومياً 9 صباحاً - 11 مساءً</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner container">
+    <a href="../index.html" class="logo">
+      <div class="mark">ص</div>
+      <div class="logo-text">
+        <strong id="pharmacyName">صيدلية النور</strong>
+        <small>صحة تبدأ من العناية</small>
+      </div>
+    </a>
+    <form class="search-bar" id="searchForm">
+      <input type="text" id="searchInput" placeholder="ابحث عن منتج أو علامة تجارية...">
+      <button type="submit" aria-label="بحث"><i data-lucide="search"></i></button>
+    </form>
+    <nav class="nav-links">
+      <a href="../index.html">الرئيسية</a>
+      <a href="category.html">الأقسام</a>
+      <a href="contact.html" class="active">تواصل معنا</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" onclick="Common.toggleTheme()" aria-label="تبديل الوضع">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="cart.html" class="cart-icon" aria-label="سلة المشتريات">
+        <i data-lucide="shopping-bag"></i>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container page-main">
+  <div class="breadcrumb">
+    <a href="../index.html">الرئيسية</a> <span>/</span> <span class="current">تواصل معنا</span>
+  </div>
+
+  <div class="page-hero">
+    <div>
+      <span class="section-eyebrow">نحن هنا من أجلك</span>
+      <h1>تواصل معنا</h1>
+      <p>فريقنا الصيدلي جاهز للإجابة على أسئلتك ومساعدتك في اختيار المنتج المناسب.</p>
+    </div>
+    <div class="page-hero-badge"><i data-lucide="message-circle"></i> رد سريع</div>
+  </div>
+
+  <div class="contact-layout">
+    <div class="contact-info-card">
+      <h2>معلومات التواصل</h2>
+      <div class="contact-row">
+        <span class="c-icon"><i data-lucide="phone"></i></span>
+        <div><strong>الهاتف</strong><span id="phone">-</span></div>
+      </div>
+      <div class="contact-row">
+        <span class="c-icon"><i data-lucide="map-pin"></i></span>
+        <div><strong>العنوان</strong><span id="address">-</span></div>
+      </div>
+      <div class="contact-row">
+        <span class="c-icon"><i data-lucide="clock"></i></span>
+        <div><strong>أوقات العمل</strong><span>يومياً من 9 صباحاً حتى 11 مساءً</span></div>
+      </div>
+      <div class="contact-row">
+        <span class="c-icon"><i data-lucide="mail"></i></span>
+        <div><strong>البريد الإلكتروني</strong><span>care@nour-pharmacy.local</span></div>
+      </div>
+
+      <div class="free-ship" style="margin-top:18px">
+        <div class="fs-label"><span>استشارة سريعة عبر واتساب</span><strong>متاح</strong></div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.8">أرسل لنا أسماء المنتجات أو استفسارك وسنرد عليك في أقرب وقت.</p>
+        <a href="#" class="btn btn-primary btn-sm" style="margin-top:8px" onclick="event.preventDefault();Common.toast('سيتم تفعيل واتساب عند ربط رقم الصيدلية','info')"><i data-lucide="message-circle"></i> ابدأ المحادثة</a>
+      </div>
+    </div>
+
+    <div class="contact-form-card">
+      <h2>أرسل لنا رسالة</h2>
+      <form id="contactForm">
+        <div class="form-row">
+          <div class="form-group"><label for="cName">الاسم</label><input type="text" id="cName" required placeholder="اسمك الكامل"></div>
+          <div class="form-group"><label for="cPhone">الهاتف</label><input type="tel" id="cPhone" required placeholder="07XXXXXXXXX"></div>
+        </div>
+        <div class="form-group">
+          <label for="cSubject">الموضوع</label>
+          <select id="cSubject">
+            <option value="استفسار عن منتج">استفسار عن منتج</option>
+            <option value="استشارة صيدلانية">استشارة صيدلانية</option>
+            <option value="متابعة طلب">متابعة طلب</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+        </div>
+        <div class="form-group"><label for="cMessage">الرسالة</label><textarea id="cMessage" rows="5" required placeholder="اكتب رسالتك هنا..."></textarea></div>
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center"><i data-lucide="send"></i> إرسال الرسالة</button>
+        <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px">هذا نموذج تجريبي؛ الرسالة تُحفظ محلياً فقط ولا تُرسل فعلياً.</p>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer class="footer footer-mini">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© <span id="footerYear">2026</span> صيدلية النور. جميع الحقوق محفوظة.</span>
+      <a href="../index.html">العودة للرئيسية</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/visitor-prefs.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/products.js"></script>
+<script src="../assets/js/cart.js"></script>
+<script src="../assets/js/storefront.js"></script>
+<script>
+(function(){
+  const s = StorageService.getSettings();
+  if (s.pharmacyName) document.getElementById('pharmacyName').textContent = s.pharmacyName;
+  document.getElementById('phone').textContent = s.phone || '-';
+  document.getElementById('address').textContent = s.address || '-';
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+  document.getElementById('contactForm').addEventListener('submit', e => {
+    e.preventDefault();
+    Common.toast('تم استلام رسالتك، شكراً لتواصلك معنا', 'success');
+    e.target.reset();
+  });
+
+  document.getElementById('searchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = document.getElementById('searchInput').value.trim();
+    location.href = 'category.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+  });
+
+  Cart.updateCartBadge();
+  if (window.lucide) lucide.createIcons();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

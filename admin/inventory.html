@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المخزون - لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+<div class="admin-layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo"><div class="mark">ص</div><span id="sideName">صيدلية</span></div>
+    <nav>
+      <a href="index.html"><i data-lucide="layout-dashboard"></i> الرئيسية</a>
+      <a href="products.html"><i data-lucide="package"></i> المنتجات</a>
+      <a href="categories.html"><i data-lucide="folder-tree"></i> الأقسام</a>
+      <a href="advertisements.html"><i data-lucide="megaphone"></i> الإعلانات</a>
+      <a href="discounts.html"><i data-lucide="percent"></i> الخصومات</a>
+      <a href="coupons.html"><i data-lucide="ticket"></i> الكوبونات</a>
+      <a href="inventory.html" class="active"><i data-lucide="boxes"></i> المخزون</a>
+      <a href="orders.html"><i data-lucide="shopping-bag"></i> الطلبات</a>
+      <a href="backup.html"><i data-lucide="database-backup"></i> نسخ احتياطي</a>
+      <a href="settings.html"><i data-lucide="settings"></i> الإعدادات</a>
+      <a href="#" onclick="Common.logout();return false;"><i data-lucide="log-out"></i> تسجيل الخروج</a>
+    </nav>
+  </aside>
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>إدارة المخزون</h1>
+      <button class="theme-toggle" onclick="Common.toggleTheme()"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <button class="btn btn-outline btn-sm menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+    </div>
+    <div class="tab-bar">
+      <button class="active" onclick="showTab('stock')">المخزون</button>
+      <button onclick="showTab('log')">سجل الحركات</button>
+    </div>
+    <div id="tabStock">
+      <div id="expiryAlerts"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>المنتج</th><th>الكمية</th><th>الحالة</th><th>الانتهاء</th><th>تعديل</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="tabLog" style="display:none">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>التاريخ</th><th>المنتج</th><th>النوع</th><th>الكمية</th><th>ملاحظة</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="modalRoot"></div>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/products.js"></script>
+<script>
+(function(){
+  if (!Common.requireAuth()) return;
+  const settings = StorageService.getSettings();
+  if(settings.pharmacyName) document.getElementById('sideName').textContent = settings.pharmacyName;
+  const products = () => StorageService.getProducts();
+
+  function expiryInfo(p){
+    if(!p.expiryDate) return { label:'-', badge:'' };
+    const t = new Date(p.expiryDate).getTime();
+    if(isNaN(t)) return { label:Common.escapeHtml(String(p.expiryDate)), badge:'' };
+    const days = Math.ceil((t - Date.now()) / 86400000);
+    const dateStr = new Date(t).toLocaleDateString('ar-IQ');
+    if(days < 0) return { label:dateStr, badge:'<span class="badge badge-cancelled">منتهي</span>' };
+    if(days <= 30) return { label:dateStr, badge:`<span class="badge badge-low">ينتهي خلال ${days} يوم</span>` };
+    return { label:dateStr, badge:'<span class="badge badge-ready">صالح</span>' };
+  }
+
+  function renderExpiryAlerts(){
+    const el = document.getElementById('expiryAlerts');
+    if(!el) return;
+    const withExp = products().filter(p=>p.expiryDate);
+    const expired = withExp.filter(p => new Date(p.expiryDate).getTime() < Date.now());
+    const soon = withExp.filter(p => { const t=new Date(p.expiryDate).getTime(); return t >= Date.now() && t <= Date.now() + 30*86400000; });
+    if(!expired.length && !soon.length){ el.innerHTML=''; return; }
+    let html = `<div class="card" style="margin-bottom:16px;border-inline-start:4px solid ${expired.length?'var(--danger)':'#D69E2E'}">`;
+    html += `<h3 style="margin-bottom:8px;color:var(--primary)"><i data-lucide="alert-triangle"></i> تنبيهات صلاحية الأدوية</h3>`;
+    if(expired.length) html += `<p style="font-size:12px;margin-bottom:6px;color:var(--danger)"><strong>منتهي (${expired.length}):</strong> ${expired.map(p=>Common.escapeHtml(p.name)).join('، ')}</p>`;
+    if(soon.length) html += `<p style="font-size:12px;color:#975A16"><strong>ينتهي خلال 30 يوم (${soon.length}):</strong> ${soon.map(p=>Common.escapeHtml(p.name)+' ('+new Date(p.expiryDate).toLocaleDateString('ar-IQ')+')').join('، ')}</p>`;
+    html += `</div>`;
+    el.innerHTML = html;
+    if(window.lucide) lucide.createIcons();
+  }
+
+  function renderStock(){
+    renderExpiryAlerts();
+    const tbody = document.getElementById('tbody');
+    tbody.innerHTML = products().map(p=>{
+      const status = (p.quantity||0)===0?'<span class="badge badge-out">نفد</span>':(p.quantity<=5?'<span class="badge badge-low">منخفض</span>':'<span class="badge badge-ready">متوفر</span>');
+      const exp = expiryInfo(p);
+      return `<tr>
+        <td>${Common.escapeHtml(p.name)}</td>
+        <td>${p.quantity}</td>
+        <td>${status}</td>
+        <td>${exp.label} ${exp.badge}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="editQty('${p.id}')">تعديل</button></td>
+      </tr>`;
+    }).join('');
+  }
+  function renderLog(){
+    const log = StorageService.getInventoryLog();
+    const prods = products();
+    const tbody = document.getElementById('logBody');
+    const typeLabel = { in: 'إدخال', out: 'إخراج', set: 'تعيين' };
+    tbody.innerHTML = log.map(e=>{
+      const p = prods.find(x=>x.id===e.productId);
+      return `<tr>
+        <td>${Common.formatDate(e.date)}</td>
+        <td>${p?Common.escapeHtml(p.name):'-'}</td>
+        <td>${typeLabel[e.type] || e.type}</td>
+        <td>${e.qty}</td>
+        <td>${Common.escapeHtml(e.note||'')}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="5" class="empty-state">لا توجد حركات</td></tr>';
+  }
+  window.showTab = function(tab){
+    document.querySelectorAll('.tab-bar button').forEach((b,i)=> b.classList.toggle('active', (i===0&&tab==='stock')||(i===1&&tab==='log')));
+    document.getElementById('tabStock').style.display = tab==='stock'?'block':'none';
+    document.getElementById('tabLog').style.display = tab==='log'?'block':'none';
+    if(tab==='log') renderLog();
+  };
+  window.editQty = function(id){
+    const p = products().find(x=>x.id===id);
+    const modalHtml = `
+      <div class="modal-header"><h3>تعديل الكمية - ${Common.escapeHtml(p.name)}</h3><button class="btn btn-ghost" onclick="Common.closeModal()">×</button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>الكمية الحالية: ${p.quantity}</label></div>
+        <div class="form-group"><label>نوع الحركة</label>
+          <select id="t_type"><option value="in">إدخال</option><option value="out">إخراج</option><option value="set">تعيين</option></select>
+        </div>
+        <div class="form-group"><label>الكمية</label><input type="number" id="t_qty" value="1" min="0"></div>
+        <div class="form-group"><label>ملاحظة</label><input type="text" id="t_note"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="Common.closeModal()">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveQty('${id}')">حفظ</button>
+      </div>`;
+    Common.openModal(modalHtml);
+  };
+  window.saveQty = function(id){
+    const p = StorageService.getProducts().find(x=>x.id===id);
+    const type = document.getElementById('t_type').value;
+    const qty = Number(document.getElementById('t_qty').value)||0;
+    const note = document.getElementById('t_note').value.trim();
+    let newQty = p.quantity;
+    if(type==='in') newQty += qty;
+    else if(type==='out') newQty = Math.max(0,newQty-qty);
+    else newQty = qty;
+    StorageService.updateProduct(id,{quantity:newQty});
+    StorageService.addInventoryLog({id:Common.uid(),productId:id,type,qty,date:Date.now(),note});
+    Common.closeModal();
+    Common.toast('تم التحديث','success');
+    renderStock();
+  };
+
+  renderStock();
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

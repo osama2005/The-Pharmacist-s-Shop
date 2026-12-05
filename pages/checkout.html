@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إتمام الطلب - صيدلية النور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/storefront.css">
+</head>
+<body>
+
+<div class="announce-bar">
+  <div class="announce-inner">
+    <span><i data-lucide="lock"></i> إتمام طلب آمن</span>
+    <span class="announce-sep"></span>
+    <span><i data-lucide="truck"></i> توصيل سريع خلال 24 ساعة</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner container">
+    <a href="../index.html" class="logo">
+      <div class="mark">ص</div>
+      <div class="logo-text">
+        <strong id="pharmacyName">صيدلية النور</strong>
+        <small>صحة تبدأ من العناية</small>
+      </div>
+    </a>
+    <form class="search-bar" id="searchForm">
+      <input type="text" id="searchInput" placeholder="ابحث عن منتج أو علامة تجارية...">
+      <button type="submit" aria-label="بحث"><i data-lucide="search"></i></button>
+    </form>
+    <nav class="nav-links">
+      <a href="../index.html">الرئيسية</a>
+      <a href="category.html">الأقسام</a>
+      <a href="contact.html">تواصل معنا</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" onclick="Common.toggleTheme()" aria-label="تبديل الوضع">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="cart.html" class="cart-icon" aria-label="سلة المشتريات">
+        <i data-lucide="shopping-bag"></i>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container page-main">
+  <div class="breadcrumb">
+    <a href="../index.html">الرئيسية</a> <span>/</span> <a href="cart.html">السلة</a> <span>/</span> <span class="current">إتمام الطلب</span>
+  </div>
+
+  <div class="page-hero">
+    <div>
+      <span class="section-eyebrow">خطوات قليلة تفصلك عن طلبك</span>
+      <h1>إتمام الطلب</h1>
+      <p>أدخل معلومات التوصيل وسنعتني بالباقي.</p>
+    </div>
+    <div class="page-hero-badge"><i data-lucide="shield-check"></i> طلب آمن</div>
+  </div>
+
+  <div class="checkout-steps">
+    <span><span class="step-num">1</span> السلة</span>
+    <span class="active"><span class="step-num">2</span> المعلومات والدفع</span>
+    <span><span class="step-num">3</span> التأكيد</span>
+  </div>
+
+  <div class="checkout-layout" id="checkoutLayout">
+    <div class="checkout-card">
+      <h3><i data-lucide="user-round"></i> معلومات الزبون</h3>
+      <form id="checkoutForm" class="checkout-form">
+        <div class="form-row">
+          <div class="form-group"><label for="name">الاسم الكامل <span style="color:var(--danger)">*</span></label><input type="text" id="name" required placeholder="اكتب اسمك الكامل"></div>
+          <div class="form-group"><label for="phone">رقم الهاتف <span style="color:var(--danger)">*</span></label><input type="tel" id="phone" required placeholder="07XXXXXXXXX"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="city">المدينة <span style="color:var(--danger)">*</span></label><input type="text" id="city" required placeholder="بغداد"></div>
+          <div class="form-group"><label for="district">المنطقة <span style="color:var(--danger)">*</span></label><input type="text" id="district" required placeholder="الكرادة"></div>
+        </div>
+        <div class="form-group"><label for="address">العنوان التفصيلي <span style="color:var(--danger)">*</span></label><textarea id="address" rows="2" required placeholder="الشارع، رقم البناية، أقرب نقطة دالة"></textarea></div>
+
+        <h3 style="margin-top:8px"><i data-lucide="truck"></i> تفاصيل التوصيل</h3>
+        <div class="form-group">
+          <label for="deliveryMethod">طريقة الاستلام</label>
+          <select id="deliveryMethod">
+            <option value="توصيل">توصيل إلى العنوان</option>
+            <option value="استلام من الصيدلية">استلام من الصيدلية</option>
+          </select>
+        </div>
+        <div class="form-group"><label for="notes">ملاحظات إضافية (اختياري)</label><textarea id="notes" rows="2" placeholder="أي تعليمات خاصة للطلب"></textarea></div>
+
+        <div class="form-group prescription-field">
+          <label for="prescription"><i data-lucide="file-up"></i> رفع وصفة طبية (اختياري)</label>
+          <input type="file" id="prescription" accept="image/*,application/pdf" onchange="readPrescription(this)">
+          <p class="presc-hint">صورة أو PDF حتى 2 ميغابايت. تُحفظ مع الطلب محلياً فقط.</p>
+          <div id="prescPreview"></div>
+          <p class="presc-disclaimer">ملاحظة: رفع الوصفة لا يعني فحصها أو الموافقة عليها؛ الصيدلي يراجعها. هذا ليس استشارة طبية.</p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center">
+          <i data-lucide="check-circle"></i> تأكيد الطلب
+        </button>
+        <p style="font-size:11px;color:var(--muted);text-align:center;margin-top:10px">بتأكيد الطلب أنت توافق على أن البيانات تُحفظ محلياً على هذا المتصفح فقط.</p>
+      </form>
+    </div>
+
+    <aside class="checkout-summary">
+      <div class="summary-box">
+        <div class="summary-head"><i data-lucide="receipt-text"></i><h3>ملخص الطلب</h3></div>
+        <div id="summary"></div>
+        <div class="secure-note"><i data-lucide="shield-check"></i> بياناتك محفوظة محلياً بأمان</div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="footer footer-mini">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© <span id="footerYear">2026</span> صيدلية النور. جميع الحقوق محفوظة.</span>
+      <a href="../index.html">العودة للرئيسية</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/visitor-prefs.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/categories.js"></script>
+<script src="../assets/js/products.js"></script>
+<script src="../assets/js/cart.js"></script>
+<script src="../assets/js/storefront.js"></script>
+<script src="../assets/js/checkout.js"></script>
+<script>
+(function(){
+  const settings = StorageService.getSettings();
+  if (settings.pharmacyName) document.getElementById('pharmacyName').textContent = settings.pharmacyName;
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+  const deliveryFee = settings.deliveryFee || 0;
+  const freeOver = settings.freeDeliveryOver || 0;
+
+  function calcFee(subtotal, method){
+    if (method === 'استلام من الصيدلية') return 0;
+    if (freeOver > 0 && subtotal >= freeOver) return 0;
+    return deliveryFee;
+  }
+
+  function renderSummary(){
+    const t = Cart.cartTotal();
+    const method = document.getElementById('deliveryMethod').value;
+    const fee = calcFee(t.subtotal, method);
+    const discount = t.discount || 0;
+    const grand = t.subtotal - discount + fee;
+    const el = document.getElementById('summary');
+
+    el.innerHTML = t.items.map(i => `
+      <div class="summary-row">
+        <span>${Common.escapeHtml(i.product.name)} × ${i.qty}</span>
+        <span>${Common.formatMoney(Prods.effectivePrice(i.product) * i.qty)}</span>
+      </div>`).join('') + `
+      <div class="summary-row"><span>المجموع الفرعي</span><span>${Common.formatMoney(t.subtotal)}</span></div>
+      ${discount > 0 ? `<div class="summary-row summary-discount"><span>الخصم${t.coupon ? ' (' + Common.escapeHtml(t.coupon.code) + ')' : ''}</span><span>-${Common.formatMoney(discount)}</span></div>` : ''}
+      <div class="summary-row"><span>رسوم التوصيل</span><span>${fee === 0 ? 'مجاني' : Common.formatMoney(fee)}</span></div>
+      <div class="summary-row summary-total"><span>الإجمالي</span><span>${Common.formatMoney(grand)}</span></div>`;
+  }
+
+  window.__prescription = null;
+  window.readPrescription = function(input){
+    const file = input.files && input.files[0];
+    const preview = document.getElementById('prescPreview');
+    if(!file){ window.__prescription = null; if(preview) preview.innerHTML=''; return; }
+    if(file.size > 2 * 1024 * 1024){ Common.toast('الملف كبير (الحد 2 ميغابايت)','error'); input.value=''; window.__prescription=null; if(preview)preview.innerHTML=''; return; }
+    const r = new FileReader();
+    r.onload = function(){
+      window.__prescription = { name: file.name, type: file.type || 'application/octet-stream', size: file.size, dataUrl: r.result };
+      if(preview){
+        const isImg = /^image\//.test(file.type);
+        preview.innerHTML = (isImg ? `<img src="${r.result}" style="max-width:160px;border-radius:10px;margin-top:8px" alt="وصفة">` : `<span style="font-size:11px">${Common.escapeHtml(file.name)}</span>`)
+          + ` <button type="button" class="btn btn-ghost btn-sm" onclick="clearPrescription()">إزالة</button>`;
+      }
+    };
+    r.onerror = function(){ Common.toast('تعذّر قراءة الملف','error'); };
+    r.readAsDataURL(file);
+  };
+  window.clearPrescription = function(){
+    window.__prescription = null;
+    const inp = document.getElementById('prescription'); if(inp) inp.value='';
+    const preview = document.getElementById('prescPreview'); if(preview) preview.innerHTML='';
+  };
+  if (!Cart.cartItems().length) {
+    document.getElementById('checkoutLayout').innerHTML = `<div class="empty-cart" style="grid-column:1/-1">
+      <i data-lucide="shopping-cart"></i>
+      <p>سلة المشتريات فارغة</p>
+      <p style="font-size:12px;margin-bottom:18px">أضف منتجات قبل إتمام الطلب.</p>
+      <a href="category.html" class="btn btn-primary">تسوّق الآن</a>
+    </div>`;
+    if (window.lucide) lucide.createIcons();
+    Cart.updateCartBadge();
+    return;
+  }
+
+  renderSummary();
+  Cart.updateCartBadge();
+
+  document.getElementById('deliveryMethod').addEventListener('change', renderSummary);
+
+  document.getElementById('checkoutForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const data = {
+      name: document.getElementById('name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      city: document.getElementById('city').value.trim(),
+      district: document.getElementById('district').value.trim(),
+      address: document.getElementById('address').value.trim(),
+      deliveryMethod: document.getElementById('deliveryMethod').value,
+      notes: document.getElementById('notes').value.trim(),
+      prescription: window.__prescription || null
+    };
+    if (!data.name || !data.phone || !data.city || !data.district || !data.address) {
+      Common.toast('يرجى تعبئة جميع الحقول المطلوبة', 'error');
+      return;
+    }
+    const order = Checkout.createOrder(data);
+    if (!order) { Common.toast('السلة فارغة', 'error'); return; }
+    sessionStorage.setItem('lastOrder', JSON.stringify(order));
+    location.href = 'order-success.html';
+  });
+
+  document.getElementById('searchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = document.getElementById('searchInput').value.trim();
+    location.href = 'category.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+  });
+
+  if (window.lucide) lucide.createIcons();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المفضلة - صيدلية النور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/storefront.css">
+</head>
+<body>
+
+<div class="announce-bar">
+  <div class="announce-inner">
+    <span><i data-lucide="truck"></i> توصيل سريع خلال 24 ساعة</span>
+    <span class="announce-sep"></span>
+    <span><i data-lucide="shield-check"></i> منتجات أصلية مضمونة 100%</span>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner container">
+    <a href="../index.html" class="logo">
+      <div class="mark">ص</div>
+      <div class="logo-text">
+        <strong id="pharmacyName">صيدلية النور</strong>
+        <small>صحة تبدأ من العناية</small>
+      </div>
+    </a>
+    <form class="search-bar" id="searchForm">
+      <input type="text" id="searchInput" placeholder="ابحث عن منتج أو علامة تجارية...">
+      <button type="submit" aria-label="بحث"><i data-lucide="search"></i></button>
+    </form>
+    <nav class="nav-links">
+      <a href="../index.html">الرئيسية</a>
+      <a href="category.html">الأقسام</a>
+      <a href="contact.html">تواصل معنا</a>
+    </nav>
+    <div class="header-actions">
+      <button class="theme-toggle" onclick="Common.toggleTheme()" aria-label="تبديل الوضع">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <a href="cart.html" class="cart-icon" aria-label="سلة المشتريات">
+        <i data-lucide="shopping-bag"></i>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="container page-main">
+  <div class="breadcrumb">
+    <a href="../index.html">الرئيسية</a> <span>/</span> <span class="current">المفضلة</span>
+  </div>
+
+  <div class="page-hero">
+    <div>
+      <span class="section-eyebrow">تخزين شخصي</span>
+      <h1>المفضلة</h1>
+      <p>منتجاتك المحفوظة، جاهزة للإضافة إلى السلة في أي وقت.</p>
+    </div>
+    <div class="page-hero-badge" id="wishCountBadge"><i data-lucide="heart"></i> 0 منتج</div>
+  </div>
+
+  <div class="products-grid" id="wishlistGrid"></div>
+  <div id="wishlistEmpty"></div>
+</main>
+
+<footer class="footer footer-mini">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© <span id="footerYear">2026</span> صيدلية النور. جميع الحقوق محفوظة.</span>
+      <a href="../index.html">العودة للرئيسية</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../data/initial-data.js"></script>
+<script src="../assets/js/storage.js"></script>
+<script src="../assets/js/common.js"></script>
+<script src="../assets/js/visitor-prefs.js"></script>
+<script src="../assets/js/init.js"></script>
+<script src="../assets/js/categories.js"></script>
+<script src="../assets/js/products.js"></script>
+<script src="../assets/js/cart.js"></script>
+<script src="../assets/js/storefront.js"></script>
+<script>
+(function(){
+  const settings = StorageService.getSettings();
+  if (settings.pharmacyName) document.getElementById('pharmacyName').textContent = settings.pharmacyName;
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+
+  const cats = StorageService.getCategories();
+  function catName(id){ const c = Cats.getCategoryById(cats, id); return c ? c.name : ''; }
+
+  window.addCart = function(id){
+    const r = Cart.addToCart(id, 1);
+    if (r.ok) { Common.toast('تمت الإضافة إلى السلة', 'success'); Cart.updateCartBadge(); }
+    else Common.toast(r.msg, 'error');
+  };
+
+  function render(){
+    const products = StorageService.getProducts();
+    const ids = StorageService.getWishlist();
+    const items = ids.map(id => products.find(p => p.id === id)).filter(Boolean);
+    const grid = document.getElementById('wishlistGrid');
+    const empty = document.getElementById('wishlistEmpty');
+    document.getElementById('wishCountBadge').innerHTML = `<i data-lucide="heart"></i> ${items.length} منتج`;
+
+    if (!items.length) {
+      grid.innerHTML = '';
+      empty.innerHTML = `<div class="empty-cart">
+        <i data-lucide="heart"></i>
+        <p>المفضلة فارغة</p>
+        <p style="font-size:12px;margin-bottom:18px">اضغط على أيقونة القلب في المنتجات لحفظها هنا.</p>
+        <a href="category.html" class="btn btn-primary">تسوّق الآن <i data-lucide="arrow-left"></i></a>
+      </div>`;
+    } else {
+      empty.innerHTML = '';
+      grid.innerHTML = items.map(p => Prods.cardHtml(p, { category: catName(p.categoryId) })).join('');
+    }
+    Common.setupLazyImages();
+    if (window.lucide) lucide.createIcons();
+    Cart.updateCartBadge();
+  }
+
+  // Re-render when wishlist changes from hearts on this page.
+  document.addEventListener('wishlist:change', render);
+  // Keep hearts in sync after mini-cart re-rendering etc.
+  document.addEventListener('wishlist:change', () => { if (window.Storefront) Storefront.updateWishBadge(); });
+
+  document.getElementById('searchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = document.getElementById('searchInput').value.trim();
+    location.href = 'category.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+  });
+
+  render();
+})();
+</script>
+<script src="../assets/js/transitions.js"></script>
+<script src="../assets/js/icons.js"></script>
+</body>
+</html>
